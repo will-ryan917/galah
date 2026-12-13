@@ -1595,9 +1595,9 @@ const FACES={Lillie:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYE
 let CP='Lillie';
 function pickCP(){CP='Lillie';$('cpface').innerHTML='<img alt="" src="'+FACES.Lillie+'">';$('cpn').textContent='Lillie';$('advface').src=FACES.Riley}
 /* ---------------- start / end ---------------- */
-// rank by time alone: each minute drops a rank
+// rank by time alone: under 4 min is the top rank, then each extra minute drops a rank
 const RANKS=['Flight Systems Lead','Senior Flight Systems Engineer','Flight Systems Engineer','New recruit','Probie'];
-function rankIdx(t){return Math.min(4,Math.floor(t/60))}
+function rankIdx(t){return t<240?0:Math.min(4,1+Math.floor((t-240)/60))}
 let best=null;try{best=JSON.parse(localStorage.getItem('galah-best-2')||'null')}catch(_){}
 if(best&&!(best.time>0))best=null;
 
@@ -1654,8 +1654,8 @@ function finish(){
  const st=G.stats;
  const ri=rankIdx(G.time),grade=RANKS[ri];
  $('grade').textContent=grade;
- $('next').textContent=ri===0?'Under a minute. Riley might be out of a job.':'Finish under '+ri+':00 to make '+RANKS[ri-1]+'.';
- $('ladder').innerHTML=RANKS.map((r,i)=>`<li class="${i===ri?'on':''}">${r}<i>${i<4?'under '+(i+1)+':00':'4:00 or more'}</i></li>`).join('');
+ $('next').textContent=ri===0?'Under four minutes. Riley might be out of a job.':'Finish under '+(ri+3)+':00 to make '+RANKS[ri-1]+'.';
+ $('ladder').innerHTML=RANKS.map((r,i)=>`<li class="${i===ri?'on':''}">${r}<i>${i<4?'under '+(i+4)+':00':'7:00 or more'}</i></li>`).join('');
  $('stats').innerHTML=[[fmt(G.time),'time'],[st.jerks,'lurches'],[st.cams,'cams'],[st.fails,'rivet misses'],[st.redo||0,'packing redos']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  {const e={n:G.player||'Anonymous',t:Math.round(G.time*10)/10,d:Date.now()},a=loadB();a.push(e);saveB(a);lastId=e.d;
   placeBase=$('next').textContent;renderBoards();syncBoards()}
