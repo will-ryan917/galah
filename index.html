@@ -451,7 +451,7 @@ function resetItems(){
  mk('tray',.46,.05);
 }
 const SLV='#e0a93a';
-const NAMES={drogue:'drogue',main:'main',bag:'deployment bag',hexD:'parachute protector',hexDC:'parachute protector',hexM:'parachute protector',hexMC:'pair of parachute protectors',cordD:'drogue shock cord',cordM:'main shock cord',sleeveD:'shock cord protector sleeves',sleeveM:'shock cord protector sleeves',tray:'rivet tray',av:'AV bay',avAft:'aft AV bulkhead',avFwd:'forward AV bulkhead',noseMouth:'nose cone',bodyMouth:'body tube'};
+const NAMES={drogue:'drogue',main:'main',bag:'deployment bag',hexD:'pair of parachute protectors',hexDC:'pair of parachute protectors',hexM:'square parachute protector',hexMC:'pair of parachute protectors',cordD:'drogue shock cord',cordM:'main shock cord',sleeveD:'shock cord protector sleeves',sleeveM:'shock cord protector sleeves',tray:'rivet tray',av:'AV bay',avAft:'aft AV bulkhead',avFwd:'forward AV bulkhead',noseMouth:'nose cone',bodyMouth:'body tube'};
 const GAP=352;
 function rocketP(){const bandAft=BODY+G.sepA*GAP,bandFwd=bandAft+50,noseBase=bandFwd+G.sepN*GAP;return{bandAft,bandFwd,noseBase}}
 function RX(u){return Lt.X0+u*Lt.s}
@@ -482,18 +482,18 @@ const STEPS=[
  {t:'tap',title:'Fold the drogue',tip:"Keep the lines in order as you fold. A tangle on the table is a tangle at apogee.",subs:[
   {tgt:'drogue',msg:"Drogue is the orange and grey one. Untangle the shroud lines and z-fold them inside the canopy.",fx(){items.drogue.fold=.5}},
   {tgt:'drogue',msg:'Now z-fold the canopy, Fruity Chutes style.',fx(){items.drogue.fold=1}},
-  {tgt:'hexD',msg:'Swivel and quick link on the attachment point, then wrap it in a hexagon protector so no lines poke out.',fx(){moveTo('hexD',ipos(items.drogue),true);later(()=>{items.drogue.wrapped=true},.6)}},
+  {tgt:'hexD',msg:'Swivel and quick link on the attachment point, then wrap it in two hexagon protectors so no lines poke out.',fx(){moveTo('hexD',ipos(items.drogue),true);later(()=>{items.drogue.wrapped=true},.6)}},
   {tgt:'drogue',msg:'Two elastic bands round the bundle.',fx(){items.drogue.bands=2},ok:'Quick link accessible, nothing exposed. Tick.'}]},
  {t:'tap',title:'Bag the main',tip:"Don't stuff the bag. If the reefing ring hangs up, the main opens late, or not at all.",subs:[
   {tgt:'main',msg:'The orange and white one is the main. Untangle the lines and slide the reefing ring away from the canopy.',fx(){items.main.fold=.45}},
   {tgt:'main',msg:'Fold the iris chute.',fx(){items.main.fold=1}},
   {tgt:'bag',msg:'Into the deployment bag it goes, shroud lines facing out. Slide the reefing ring back down to the canopy.',fx(){moveTo('main',ipos(items.bag),true);later(()=>{items.bag.st=1},.6)}},
   {tgt:'bag',msg:"Z-fold the shroud lines into the bag's elastic webbing.",fx(){items.bag.st=2}},
-  {tgt:'hexM',msg:'Protector on the quick link, on the side opposite the flaps. Wrap the bag and put two bands on it.',fx(){moveTo('hexM',ipos(items.bag),true);later(()=>{items.bag.wrapped=true},.6)},ok:'No shroud lines showing. Lovely.'}]},
+  {tgt:'hexM',msg:'Wrap the bag in the big square protector, quick link out on the side opposite the flaps, and put two bands on it.',fx(){moveTo('hexM',ipos(items.bag),true);later(()=>{items.bag.wrapped=true},.6)},ok:'No shroud lines showing. Lovely.'}]},
  {t:'tap',title:'Rig the drogue shock cord',tip:"The butterfly at 3 m keeps the drogue clear of the AV bay when it pops. Check every quick link gate is screwed shut.",subs:[
   {tgt:'cordD',msg:'Drogue shock cord next. Tie a butterfly knot 3 m from the AV bay end, the short side from the fish-eye loop.',fx(){items.cordD.knot=1},ok:"Let me check that knot. Yep, that's a butterfly."},
   {tgt:'sleeveD',msg:'Shock cord protector next: a thin sleeve over the end section at each end of the cord, right up to the loops. Zip-tie both ends of each sleeve.',fx(){moveTo('sleeveD',ipos(items.cordD),true);later(()=>{items.cordD.sleeve=1},.6)}},
-  {tgt:'hexDC',msg:'Hand-tighten a parachute protector onto that quick link. It will cup the charge wells.',fx(){moveTo('hexDC',ipos(items.cordD),true);later(()=>{items.cordD.cup=1},.6)}},
+  {tgt:'hexDC',msg:'Two parachute protectors onto that quick link, hand-tightened. They\'ll cup both drogue charge wells.',fx(){moveTo('hexDC',ipos(items.cordD),true);later(()=>{items.cordD.cup=2},.6)}},
   {tgt:'drogue',msg:'Clip the drogue bundle to the butterfly knot and nip the quick link up with the 14 mm.',fx(){moveTo('drogue',beside('cordD',-50,8));items.drogue.link=1},ok:'Second person: tight. Confirmed.'},
   {tgt:'cordD',msg:'Z-fold the cord into bundles, fold the protector four times, and band each bundle.',fx(){items.cordD.bundled=1}}]},
  {t:'tap',title:'Rig the main shock cord',tip:"The sleeves take the burn and the rub where the cord exits the tube. Push them right up to the loops.",subs:[
@@ -502,17 +502,16 @@ const STEPS=[
   {tgt:'hexMC',msg:'Two protectors on this quick link. Both of them cup both main charge wells, so you get a double layer over the whole bulkhead.',fx(){moveTo('hexMC',ipos(items.cordM),true);later(()=>{items.cordM.cup=2},.6)}},
   {tgt:'bag',msg:'Clip the deployment bag to the butterfly knot and tighten it with the wrench.',fx(){moveTo('bag',beside('cordM',-54,10));items.bag.link=1},ok:'Tight. Confirmed.'},
   {tgt:'cordM',msg:'Z-fold it into bundles and band them.',fx(){items.cordM.bundled=1}}]},
- {t:'tap',title:'Connect to the AV bay',tip:"Those charge wells need covering completely. Any gap and the ejection gas cooks the chute.",subs:[
-  {tgt:'avFwd',msg:'Main cord quick link onto the forward AV bulkhead swivel. Spread both protectors over both charge wells: double layer, whole face covered.',fx(){items.cordM.link=1;later(()=>{G.cupF=2;items.cordM.cup=0},.3);flash('avFwd')}},
-  {tgt:'avAft',msg:'Drogue cord onto the aft AV bulkhead swivel. Its protector cups both drogue wells and covers the bulkhead face.',fx(){items.cordD.link=1;later(()=>{G.cupA=1;items.cordD.cup=0},.3);flash('avAft')},ok:'Both wrenched up. Second person confirms tight.'}]},
- {t:'tap',title:'Pack the nose cone',tip:"Bag first, then the cord on top, so it pulls out clean and in order.",subs:[
+ {t:'tap',title:'Rig the main to the nose cone and AV bay',tip:"Those charge wells need covering completely. Any gap and the ejection gas cooks the chute.",subs:[
+  {tgt:'avFwd',msg:'Main cord quick link onto the forward AV bulkhead swivel. Spread both protectors over both charge wells: double layer, whole face covered.',fx(){items.cordM.link=1;later(()=>{G.cupF=2;items.cordM.cup=0},.3);flash('avFwd')},ok:'Wrenched up. Second person confirms tight.'},
   {tgt:'noseMouth',msg:"The far end of the main cord goes to the nose cone's eye-bolt.",fx(){items.cordM.nose=1;flash('noseMouth')}},
-  {tgt:'bag',msg:'Bands off, then slide the main bag in and follow it with the cord bundles.',fx(){moveTo('bag','noseMouth',true);moveTo('cordM','noseMouth',true)}}]},
- {t:'tap',title:'Pack the body tube',tip:"Don't pack it tight. The drogue has to fall out easily at apogee.",subs:[
-  {tgt:'bodyMouth',msg:'The long end of the drogue cord clips to the aft recovery bulkhead swivel inside the body tube.',fx(){items.cordD.body=1;flash('bodyMouth')}},
-  {tgt:'drogue',msg:'Bands off the drogue, then the drogue and cord bundles go in.',fx(){moveTo('drogue','bodyMouth',true);moveTo('cordD','bodyMouth',true)},ok:"All six elastic bands are off, I counted. Both chutes are in. Time to close it up."}]},
+  {tgt:'bag',msg:'Bands off, then slide the main bag in and follow it with the cord bundles.',fx(){moveTo('bag','noseMouth',true);moveTo('cordM','noseMouth',true)},ok:"Bands are off the bag, I checked. Main's in. Close up the nose cone."}]},
  {t:'slide',joint:'B',tip:"Short pushes and keep it square. If it stops, don't lean on it. That's how they cam.",title:'Slide the nose cone onto the coupler'},
  {t:'pins',joint:'B',tip:"Little nudges once you're close. A quick tap on an arrow is a gentle knock.",n:5,title:'Pin the nose cone: 5 shear rivets'},
+ {t:'tap',title:'Rig the drogue to the AV bay and body tube',tip:"Don't pack it tight. The drogue has to fall out easily at apogee.",subs:[
+  {tgt:'avAft',msg:'Drogue cord onto the aft AV bulkhead swivel. Both its protectors cup both drogue charge wells: double layer over the whole face.',fx(){items.cordD.link=1;later(()=>{G.cupA=2;items.cordD.cup=0},.3);flash('avAft')},ok:'Wrenched up. Second person confirms tight.'},
+  {tgt:'bodyMouth',msg:'The long end of the drogue cord clips to the aft recovery bulkhead swivel inside the body tube.',fx(){items.cordD.body=1;flash('bodyMouth')}},
+  {tgt:'drogue',msg:'Bands off the drogue, then the drogue and cord bundles go in.',fx(){moveTo('drogue','bodyMouth',true);moveTo('cordD','bodyMouth',true)},ok:"Every elastic band is off, I counted. Drogue's in. Time to close it up."}]},
  {t:'slide',joint:'A',tip:"Body tube's longer, so it cocks easier. Watch the tail.",title:'Slide the body tube onto the coupler'},
  {t:'pins',joint:'A',tip:"Once the first rivet's in, the rest have only a little play. Line them up with the witness marks.",n:4,title:'Pin the body tube: 4 shear rivets'},
  {t:'done'}
@@ -906,6 +905,11 @@ function drawDecor(c){
 function hexPath(c,x,y,r,sq){c.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3+Math.PI/6;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r*sq)}c.closePath()}
 function hexProt(c,x,y,r,sq){hexPath(c,x,y,r,sq||.45);c.fillStyle='#d6b14a';c.fill();c.strokeStyle='#9d7f2a';c.lineWidth=1.5;c.stroke();
  c.save();c.clip();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=.8;for(let i=-6;i<=6;i++){c.beginPath();c.moveTo(x+i*r/5,y-r);c.lineTo(x+i*r/5,y+r);c.stroke();c.beginPath();c.moveTo(x-r,y+i*r/8);c.lineTo(x+r,y+i*r/8);c.stroke()}c.restore()}
+// big square protector: a folded square of nomex
+function sqProt(c,x,y,r){const f=r*.32;c.beginPath();c.moveTo(x-r+f,y-r*.8);c.lineTo(x+r,y-r*.8);c.lineTo(x+r,y+r*.8-f);c.lineTo(x+r-f,y+r*.8);c.lineTo(x-r,y+r*.8);c.lineTo(x-r,y-r*.8+f);c.closePath();
+ c.fillStyle='#d6b14a';c.fill();c.strokeStyle='#9d7f2a';c.lineWidth=1.5;c.stroke();
+ c.save();c.clip();c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=.8;for(let i=-8;i<=8;i++){c.beginPath();c.moveTo(x+i*r/5,y-r);c.lineTo(x+i*r/5,y+r);c.stroke();c.beginPath();c.moveTo(x-r,y+i*r/6);c.lineTo(x+r,y+i*r/6);c.stroke()}c.restore();
+ c.fillStyle='#b8902e';for(const[a,b,d1,d2]of[[x-r,y-r*.8,1,1],[x+r,y+r*.8,-1,-1]]){c.beginPath();c.moveTo(a+d1*f,b);c.lineTo(a+d1*f,b+d2*f);c.lineTo(a,b+d2*f);c.closePath();c.fill();c.stroke()}}
 function canopy(c,p,it){
  it.foldT=lerp(it.foldT,it.fold,.12);const f=it.foldT,main=it.k==='main';
  const span=Math.PI*(1-.86*f),rad=it.r*K*(1-.45*f),n=main?16:12,a0=-Math.PI/2-span/2,cy=p.y+8*K;
@@ -940,7 +944,7 @@ function cordDraw(c,p,it){
 }
 function bagDraw(c,p,it,s){
  const w=52*K*s,h=24*K*s;
- if(it.wrapped){hexProt(c,p.x,p.y,30*K*s,.55);c.fillStyle='rgba(60,40,20,.75)';c.fillRect(p.x-12*K,p.y-14*K,2.5*K,28*K);c.fillRect(p.x+10*K,p.y-14*K,2.5*K,28*K);
+ if(it.wrapped){sqProt(c,p.x,p.y,30*K*s);c.fillStyle='rgba(60,40,20,.75)';c.fillRect(p.x-12*K,p.y-14*K,2.5*K,28*K);c.fillRect(p.x+10*K,p.y-14*K,2.5*K,28*K);
   c.strokeStyle='#bfc3c8';c.lineWidth=2;c.beginPath();c.ellipse(p.x-30*K,p.y,4*K,3*K,0,0,TAU);c.stroke();return}
  const fat=it.st>=1?1:.45;
  c.beginPath();c.moveTo(p.x-w/2,p.y-h*.3);c.lineTo(p.x+w/2,p.y-h/2*fat-h*.1);c.lineTo(p.x+w/2,p.y+h/2*fat+h*.1);c.lineTo(p.x-w/2,p.y+h*.3);c.closePath();
@@ -958,12 +962,12 @@ function drawItem(c,it){
  c.fillStyle='rgba(0,0,0,.12)';c.beginPath();c.ellipse(p.x-5*K,p.y+8*K,sw,7*K*s,0,0,TAU);c.fill();
  switch(it.k){
   case'drogue':case'main':
-   if(it.wrapped){hexProt(c,p.x,p.y,20*K*s,.6);c.fillStyle='#f07a22';c.beginPath();c.arc(p.x+14*K*s,p.y-2*K,3.5*K*s,0,TAU);c.fill();
+   if(it.wrapped){hexProt(c,p.x+5*K*s,p.y+4*K*s,20*K*s,.6);hexProt(c,p.x,p.y,20*K*s,.6);c.fillStyle='#f07a22';c.beginPath();c.arc(p.x+14*K*s,p.y-2*K,3.5*K*s,0,TAU);c.fill();
     if(it.bands){c.fillStyle='rgba(60,40,20,.8)';c.fillRect(p.x-8*K*s,p.y-11*K*s,2.5*K*s,22*K*s);c.fillRect(p.x+5*K*s,p.y-11*K*s,2.5*K*s,22*K*s)}
     c.strokeStyle='#bfc3c8';c.lineWidth=2;c.beginPath();c.ellipse(p.x-22*K*s,p.y,4*K,3*K,0,0,TAU);c.stroke()}
    else canopy(c,p,it);break;
-  case'hexD':case'hexDC':case'hexM':hexProt(c,p.x,p.y,20*K*s);break;
-  case'hexMC':hexProt(c,p.x+5*K,p.y+3*K,20*K*s);hexProt(c,p.x,p.y,20*K*s);break;
+  case'hexM':sqProt(c,p.x,p.y,24*K*s);break;
+  case'hexD':case'hexDC':case'hexMC':hexProt(c,p.x+5*K,p.y+3*K,20*K*s);hexProt(c,p.x,p.y,20*K*s);break;
   case'cordD':case'cordM':cordDraw(c,p,it);break;
   case'sleeveD':case'sleeveM':for(const dy of[-4,4]){c.fillStyle=SLV;rr(c,p.x-20*K*s,p.y+(dy-1.6)*K*s,40*K*s,3.2*K*s,1.6*K*s);c.fill();c.strokeStyle='#8a6418';c.lineWidth=1;c.stroke()}break;
   case'bag':bagDraw(c,p,it,s);break;
@@ -994,7 +998,7 @@ function drawRocketScene(c){
  for(let i=0;i<Math.min(G.rivB,2);i++){c.beginPath();c.arc(RX(P.bandFwd+76),y-RT*s*.5+i*RT*s,Math.max(1.3,2*K*.6),0,TAU);c.fill()}
 }
 function drawAVInset(c){
- if(G.mode!=='scene'||G.sepA<1||G.sepN<1)return;
+ if(G.mode!=='scene'||(G.sepA<1&&G.sepN<1))return;
  const r=Math.min(W,H)*(Lt.port?.17:.15),ix=W*(Lt.port?.7:.6),iy=Lt.port?H*.33:Math.max(r+64,H*.24),av=target('av');
  c.save();c.strokeStyle='rgba(28,27,32,.55)';c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();c.moveTo(ix,iy+r);c.lineTo(av.x,av.y-RT*Lt.s-4);c.stroke();c.setLineDash([]);
  c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.arc(ix+4,iy+6,r+6,0,TAU);c.fill();
