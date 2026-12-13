@@ -1598,14 +1598,14 @@ function pickCP(){CP='Lillie';$('cpface').innerHTML='<img alt="" src="'+FACES.Li
 // rank by time alone: under 4 min is the top rank, then each extra minute drops a rank
 const RANKS=['Flight Systems Lead','Senior Flight Systems Engineer','Flight Systems Engineer','New recruit','Probie'];
 function rankIdx(t){return t<240?0:Math.min(4,1+Math.floor((t-240)/60))}
-let best=null;try{best=JSON.parse(localStorage.getItem('galah-best-2')||'null')}catch(_){}
+let best=null;try{best=JSON.parse(localStorage.getItem('galah-best-3')||'null')}catch(_){}
 if(best&&!(best.time>0))best=null;
 
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // leaderboard: shared through Supabase, with this device's runs kept as a backup and an upload queue
 const SB_URL='https://dxqczbfbwjcmyyytvtvj.supabase.co',SB_KEY='sb_publishable_Py7UHwNacg6e9hTt3zq9PQ_rnkup-z7';
 // fresh board from this date: older rows stay stored in the scores table (and under the old local key), just not shown
-const BOARD_FROM='2026-12-13T05:40:00Z',BKEY='galah-board-2';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='',sbErr=0;
+const BOARD_FROM='2026-12-13T08:45:00Z',BKEY='galah-board-3';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='',sbErr=0;
 try{dedupe=localStorage.getItem('galah-dedupe')==='1'}catch(_){}
 function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0).map(e=>{if(e.sync===-1&&e.t>=20&&e.t<=3600&&!e.rv)delete e.sync;return e}):[]}catch(_){return[]}}
 function saveB(a){try{localStorage.setItem(BKEY,JSON.stringify(a.slice(-500)))}catch(_){}}
@@ -1660,7 +1660,7 @@ function finish(){
  {const e={n:G.player||'Anonymous',t:Math.round(G.time*10)/10,d:Date.now()},a=loadB();a.push(e);saveB(a);lastId=e.d;
   placeBase=$('next').textContent;renderBoards();syncBoards()}
  $('endp').textContent='Lillie signs off the checklist and Riley gives it a once-over: both chutes packed, 9 shear rivets in (5 on the nose cone, 4 on the body tube). Galah is ready to carry to the rail.';
- if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best-2',JSON.stringify(best))}catch(_){} }
+ if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best-3',JSON.stringify(best))}catch(_){} }
  tmo(()=>{$('end').hidden=false},900);
 }
 $('go').onclick=begin;
