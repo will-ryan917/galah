@@ -120,6 +120,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
 .board .t{font:800 17px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
 .board .r{grid-column:2/4;font-size:12px;color:#6b6570}
 .board li.me{background:#fff0b8;border-radius:8px;border-color:transparent}
+.bst{display:block;font-size:11.5px;color:#2f7d32;margin-top:2px}.bst.off{color:#8a6418}
 .board li.empty{display:block;color:#6b6570;border:0}
 @media (max-height:330px){
  #tr{gap:5px;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right))}
@@ -166,7 +167,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
   </ul>
   <label class="nm" for="name">Your name, for the leaderboard<input id="name" maxlength="20" autocomplete="nickname" enterkeyhint="go" spellcheck="false" placeholder="e.g. Lillie"><small id="nmerr" hidden>Pop your name in first so you go on the board.</small></label>
   <div class="row"><button class="primary" id="go">Start integration</button><button class="light" id="howto" aria-expanded="false">How to play</button></div>
- </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupS"> Don't show duplicates</label></div><ol id="boardS"></ol></aside></div></div>
+ </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupS"> Don't show duplicates</label></div><small class="bst" id="bstS"></small><ol id="boardS"></ol></aside></div></div>
 </div>
 <div class="ov" id="pause" hidden>
  <div class="panel">
@@ -185,7 +186,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
   <div class="stats" id="stats"></div>
   <p id="endp"></p>
   <div class="row"><button class="primary" id="again">Integrate again</button><button class="light" id="toTitle">Change player</button></div>
- </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupE"> Don't show duplicates</label></div><ol id="boardE"></ol></aside></div></div>
+ </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupE"> Don't show duplicates</label></div><small class="bst" id="bstE"></small><ol id="boardE"></ol></aside></div></div>
 </div>
 <script>
 {
@@ -1135,24 +1136,44 @@ let best=null;try{best=JSON.parse(localStorage.getItem('galah-best')||'null')}ca
 if(best&&!(best.time>0))best=null;
 
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-// leaderboard, saved on this device
-const BKEY='galah-board';let dedupe=false,lastId=null;
+// leaderboard: shared through Supabase, with this device's runs kept as a backup and an upload queue
+const SB_URL='https://dxqczbfbwjcmyyytvtvj.supabase.co',SB_KEY='sb_publishable_Py7UHwNacg6e9hTt3zq9PQ_rnkup-z7';
+const BKEY='galah-board';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='';
 try{dedupe=localStorage.getItem('galah-dedupe')==='1'}catch(_){}
 function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0):[]}catch(_){return[]}}
 function saveB(a){try{localStorage.setItem(BKEY,JSON.stringify(a.slice(-500)))}catch(_){}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
-function sortedB(){let a=loadB().sort((x,y)=>x.t-y.t||x.d-y.d);if(dedupe){const seen=new Set();a=a.filter(e=>{const k=e.n.trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}return a}
+async function sb(path,opt={}){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+ try{return await fetch(SB_URL+'/rest/v1/'+path,{...opt,signal:ctl.signal,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}})}finally{clearTimeout(to)}}
+async function pullRemote(){try{const r=await sb('scores?select=id,name,time_s,created_at&order=time_s.asc,created_at.asc&limit=1000');if(!r.ok)throw 0;const rows=await r.json();
+ remote=rows.filter(x=>x&&typeof x.name==='string').map(x=>({n:x.name,t:+x.time_s,d:Date.parse(x.created_at)||0,rid:x.id}))}catch(_){remote=null}}
+// upload any runs on this device that haven't reached the shared board yet
+async function pushPending(){if(syncing)return;syncing=true;let changed=false;
+ try{const a=loadB();for(const e of a){if(e.sync)continue;
+  try{const r=await sb('scores',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name:e.n.slice(0,20),time_s:e.t})});
+   if(r.ok){const row=(await r.json())[0];e.sync=1;if(row)e.rid=row.id;changed=true}
+   else if(r.status>=400&&r.status<500){e.sync=-1;changed=true}else break}catch(_){break}}
+  if(changed)saveB(a)}finally{syncing=false}}
+async function syncBoards(){await pushPending();await pullRemote();renderBoards()}
+function sortedB(){
+ const loc=loadB().filter(e=>e.sync!==-1);let a;
+ if(remote){const have=new Set(remote.map(x=>x.rid));a=remote.concat(loc.filter(e=>e.sync!==1||!have.has(e.rid)))}else a=loc;
+ a=a.slice().sort((x,y)=>x.t-y.t||x.d-y.d);
+ if(dedupe){const seen=new Set();a=a.filter(e=>{const k=e.n.trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}return a}
+function isMe(e){if(lastId==null)return false;if(e.d===lastId&&e.rid==null)return true;const m=loadB().find(x=>x.d===lastId);return!!(m&&m.rid!=null&&e.rid===m.rid)}
 function renderBoards(){
- const a=sortedB().slice(0,50);
- const html=a.length?a.map((e,i)=>`<li class="${e.d===lastId?'me':''}"><b>${i+1}</b><span class="n">${esc(e.n)}</span><span class="t">${fmtT(e.t)}</span><span class="r">${RANKS[rankIdx(e.t)]}</span></li>`).join(''):'<li class="empty">No runs yet. Be the first on the board.</li>';
- for(const k of['S','E']){$('board'+k).innerHTML=html;$('dup'+k).checked=dedupe}
+ const all=sortedB(),a=all.slice(0,50);
+ const html=a.length?a.map((e,i)=>`<li class="${isMe(e)?'me':''}"><b>${i+1}</b><span class="n">${esc(e.n)}</span><span class="t">${fmtT(e.t)}</span><span class="r">${RANKS[rankIdx(e.t)]}</span></li>`).join(''):'<li class="empty">No runs yet. Be the first on the board.</li>';
+ const st=remote?'Shared with everyone':'Offline: this device only';
+ for(const k of['S','E']){$('board'+k).innerHTML=html;$('dup'+k).checked=dedupe;$('bst'+k).textContent=st;$('bst'+k).className='bst'+(remote?'':' off')}
+ if(placeBase){const pl=all.findIndex(isMe);$('next').textContent=placeBase+(pl<0?'':pl===0?' Top of the board!':' You\'re #'+(pl+1)+' on the board.')}
  const me=$('boardE').querySelector('.me');if(me&&!$('end').hidden)me.scrollIntoView({block:'nearest'});
 }
 for(const k of['S','E'])$('dup'+k).onchange=e=>{dedupe=e.target.checked;try{localStorage.setItem('galah-dedupe',dedupe?'1':'0')}catch(_){}renderBoards()};
 try{$('name').value=localStorage.getItem('galah-name')||''}catch(_){}
 $('name').oninput=()=>{$('nmerr').hidden=true};
-renderBoards();
+renderBoards();syncBoards();
 function begin(){
  const nm=$('name').value.trim().replace(/\s+/g,' ').slice(0,20);
  if(!nm){$('start').hidden=false;$('end').hidden=true;$('nmerr').hidden=false;$('name').focus();return}
@@ -1170,15 +1191,14 @@ function finish(){
  $('ladder').innerHTML=RANKS.map((r,i)=>`<li class="${i===ri?'on':''}">${r}<i>${i<4?'under '+(i+1)+':00':'4:00 or more'}</i></li>`).join('');
  $('stats').innerHTML=[[fmt(G.time),'time'],[st.jerks,'lurches'],[st.cams,'cams'],[st.fails,'rivet misses']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
  {const e={n:G.player||'Anonymous',t:Math.round(G.time*10)/10,d:Date.now()},a=loadB();a.push(e);saveB(a);lastId=e.d;
-  const pl=sortedB().findIndex(x=>x.d===e.d);renderBoards();
-  if(pl>=0)$('next').textContent+=(pl===0?' Top of the board!':' You\'re #'+(pl+1)+' on the board.')}
+  placeBase=$('next').textContent;renderBoards();syncBoards()}
  $('endp').textContent='Lillie signs off the checklist and Riley gives it a once-over: both chutes packed, 9 shear rivets in (5 on the nose cone, 4 on the body tube). Galah is ready to carry to the rail.';
  if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best',JSON.stringify(best))}catch(_){} }
  tmo(()=>{$('end').hidden=false},900);
 }
 $('go').onclick=begin;
 $('howto').onclick=()=>{const pn=$('start').querySelector('.panel'),o=pn.classList.toggle('open');$('howto').setAttribute('aria-expanded',o);$('howto').textContent=o?'Hide how to play':'How to play'};$('again').onclick=()=>{GEN++;begin()};
-$('toTitle').onclick=()=>{quitTitle();renderBoards();$('name').focus();$('name').select()};
+$('toTitle').onclick=()=>{quitTitle();placeBase='';syncBoards();$('name').focus();$('name').select()};
 function pauseGame(){if(!G.running||G.paused)return;G.paused=true;G.pauseAt=now;keys.clear();pad.btn=null;if(S)S.grab=null,S.hand=null;$('pause').hidden=false;$('resume').focus()}
 function resume(){if(!G.paused)return;const d=now-G.pauseAt;G.subT+=d;if(A.lock)A.lock+=d;if(A.trans)A.trans+=d;G.paused=false;$('pause').hidden=true}
 function quitTitle(){GEN++;advHide();G.paused=false;G.running=false;G.mode='title';setAct();pad.btn=null;$('pause').hidden=true;$('end').hidden=true;$('card').hidden=true;$('timer').textContent='0:00';resetItems();Object.assign(G,{sepA:1,sepN:1,tA:1,tN:1,cupA:0,cupF:0,rivA:0,rivB:0});$('start').hidden=false}
