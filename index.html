@@ -85,8 +85,8 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
 .ladder li i{display:block;font:400 11px Barlow,sans-serif;font-style:normal;margin-top:2px}
 .ladder li.on{background:#1c1b20;color:#fff}
 @media (max-height:460px){
+ .cols{gap:12px}.board{padding:7px 10px}.board h3{font-size:18px}.board ol{max-height:calc(100vh - 110px)}.board li{padding:3px 4px;font-size:13px}.board .t{font-size:15px}.board .r{font-size:11px}.nm{margin:2px 0 8px;font-size:13px}.nm input{padding:7px 10px}
  #endp{display:none}.rank{padding:6px 12px;margin:2px 0 6px}.rank b{font-size:26px}.ladder{margin:0 0 6px!important}.stats{margin:0 0 8px}.stats div{padding:5px 8px}.stats b{font-size:20px}
- #start .panel ul{display:none}#start .panel.open ul{display:block}#start #howto{display:inline-block}
  #adv{width:min(390px,44vw);padding:6px 10px 7px 6px}#adv img{width:34px;height:34px}#adv p{font-size:13px}
  #dpad{--pd:52px;gap:4px}
  #card{padding:7px 11px 9px;width:min(390px,44vw)}
@@ -100,7 +100,27 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
  .panel p,.panel ul{font-size:14px;margin-bottom:6px}
  .stats b{font-size:22px}
 }
-#howto{display:none}
+#start .panel ul{display:none}#start .panel.open ul{display:block}
+.panel.wide{max-width:900px}
+.cols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:18px;align-items:start}
+@media (max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}}
+.nm{display:block;font:700 14px Barlow,sans-serif;margin:4px 0 12px}
+.nm input{display:block;width:100%;max-width:340px;margin-top:4px;font:16px Barlow,sans-serif;padding:10px 12px;border:2px solid #d6cdd3;border-radius:10px;background:#fff;color:#1c1b20;-webkit-user-select:text;user-select:text}
+.nm input:focus{outline:none;border-color:#a3385a}
+.nm small{display:block;color:#c0392b;font-size:13px;margin-top:4px}.nm small[hidden]{display:none}
+.board{background:#f6eef1;border-radius:14px;padding:10px 12px}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap}
+.board h3{font:800 22px/1 'Barlow Condensed',sans-serif;margin:0}
+.dup{font-size:13px;display:flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
+.dup input{width:18px;height:18px;margin:0;accent-color:#a3385a}
+.board ol{list-style:none;padding:0!important;margin:6px 0 0!important;overflow:auto;max-height:300px;touch-action:pan-y}
+.board li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:5px 4px;border-top:1px solid #e6d7dd;margin:0;font-size:14px}
+.board li>b{font:800 16px 'Barlow Condensed',sans-serif;color:#a3385a}
+.board .n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .t{font:800 17px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.board .r{grid-column:2/4;font-size:12px;color:#6b6570}
+.board li.me{background:#fff0b8;border-radius:8px;border-color:transparent}
+.board li.empty{display:block;color:#6b6570;border:0}
 @media (max-height:330px){
  #tr{gap:5px;top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right))}
  .pill,button{height:30px;min-height:30px;min-width:30px;font-size:14px;padding:0 9px;border-radius:9px}
@@ -134,7 +154,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
   <div id="rot">Turn your phone sideways for the best view</div>
 </div>
 <div class="ov" id="start">
- <div class="panel">
+ <div class="panel wide"><div class="cols"><div>
   <div class="kick">Project Galah · recovery integration</div>
   <h2>Pin it before the sun gets you</h2>
   <p>Pack Galah's drogue and main, rig the shock cords to the AV bay, then close up and pin the nose cone and body tube.</p>
@@ -144,8 +164,9 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
    <li><b>Pinning:</b> hold the arrow pad to move the dark coupler hole: up and down rotate the tube, In and Out shuffle it along the coupler. Holding builds pressure until it lets go and jumps, so let go early. A quick tap is a gentle knock. When the hole fills the ring, insert the shear rivet.</li>
    <li>Keyboard works too: arrow keys move, Space acts, Esc opens the menu.</li>
   </ul>
-  <div class="row"><button class="primary" id="go">Start integration</button><button class="light" id="howto" aria-expanded="false">How to play</button><span id="best" style="font-size:14px;color:#5b5560"></span></div>
- </div>
+  <label class="nm" for="name">Your name, for the leaderboard<input id="name" maxlength="20" autocomplete="nickname" enterkeyhint="go" spellcheck="false" placeholder="e.g. Lillie"><small id="nmerr" hidden>Pop your name in first so you go on the board.</small></label>
+  <div class="row"><button class="primary" id="go">Start integration</button><button class="light" id="howto" aria-expanded="false">How to play</button></div>
+ </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupS"> Don't show duplicates</label></div><ol id="boardS"></ol></aside></div></div>
 </div>
 <div class="ov" id="pause" hidden>
  <div class="panel">
@@ -156,15 +177,15 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
  </div>
 </div>
 <div class="ov" id="end" hidden>
- <div class="panel">
+ <div class="panel wide"><div class="cols"><div>
   <div class="kick">Galah · ready for the rail</div>
   <h2 id="endh">Recovery integrated</h2>
   <div class="rank"><span>Your rank</span><b id="grade"></b><small id="next"></small></div>
   <ol class="ladder" id="ladder"></ol>
   <div class="stats" id="stats"></div>
   <p id="endp"></p>
-  <div class="row"><button class="primary" id="again">Integrate again</button></div>
- </div>
+  <div class="row"><button class="primary" id="again">Integrate again</button><button class="light" id="toTitle">Change player</button></div>
+ </div><aside class="board" aria-label="Leaderboard"><div class="bh"><h3>Leaderboard</h3><label class="dup"><input type="checkbox" id="dupE"> Don't show duplicates</label></div><ol id="boardE"></ol></aside></div></div>
 </div>
 <script>
 {
@@ -1039,6 +1060,7 @@ function frame(t){
 /* ---------------- input ---------------- */
 const keys=new Set();
 addEventListener('keydown',e=>{
+ if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='name'){e.preventDefault();begin()}return}
  if(e.key==='Escape'){e.preventDefault();if(G.paused)resume();else if(G.running)pauseGame();return}
  if(G.paused)return;
  if(e.key.startsWith('Arrow')){if(!e.repeat&&!keys.has(e.key))keyT[e.key]=now;keys.add(e.key);e.preventDefault()}
@@ -1096,9 +1118,30 @@ const RANKS=['Flight Systems Lead','Senior Flight Systems Engineer','Flight Syst
 function rankIdx(t){return Math.min(4,Math.floor(t/60))}
 let best=null;try{best=JSON.parse(localStorage.getItem('galah-best')||'null')}catch(_){}
 if(best&&!(best.time>0))best=null;
-if(best)$('best').textContent='Best: '+fmt(best.time)+' · '+RANKS[rankIdx(best.time)];
+
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+// leaderboard, saved on this device
+const BKEY='galah-board';let dedupe=false,lastId=null;
+try{dedupe=localStorage.getItem('galah-dedupe')==='1'}catch(_){}
+function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0):[]}catch(_){return[]}}
+function saveB(a){try{localStorage.setItem(BKEY,JSON.stringify(a.slice(-500)))}catch(_){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+function sortedB(){let a=loadB().sort((x,y)=>x.t-y.t||x.d-y.d);if(dedupe){const seen=new Set();a=a.filter(e=>{const k=e.n.trim().toLowerCase();if(seen.has(k))return false;seen.add(k);return true})}return a}
+function renderBoards(){
+ const a=sortedB().slice(0,50);
+ const html=a.length?a.map((e,i)=>`<li class="${e.d===lastId?'me':''}"><b>${i+1}</b><span class="n">${esc(e.n)}</span><span class="t">${fmtT(e.t)}</span><span class="r">${RANKS[rankIdx(e.t)]}</span></li>`).join(''):'<li class="empty">No runs yet. Be the first on the board.</li>';
+ for(const k of['S','E']){$('board'+k).innerHTML=html;$('dup'+k).checked=dedupe}
+ const me=$('boardE').querySelector('.me');if(me&&!$('end').hidden)me.scrollIntoView({block:'nearest'});
+}
+for(const k of['S','E'])$('dup'+k).onchange=e=>{dedupe=e.target.checked;try{localStorage.setItem('galah-dedupe',dedupe?'1':'0')}catch(_){}renderBoards()};
+try{$('name').value=localStorage.getItem('galah-name')||''}catch(_){}
+$('name').oninput=()=>{$('nmerr').hidden=true};
+renderBoards();
 function begin(){
+ const nm=$('name').value.trim().replace(/\s+/g,' ').slice(0,20);
+ if(!nm){$('start').hidden=false;$('end').hidden=true;$('nmerr').hidden=false;$('name').focus();return}
+ G.player=nm;try{localStorage.setItem('galah-name',nm)}catch(_){}
  initAudio();R=rng((Math.random()*1e9)|0);
  Object.assign(G,{paused:false,mode:'scene',step:0,sub:0,subT:0,time:0,running:true,stats:{jerks:0,cams:0,fails:0},sepA:1,sepN:1,tA:1,tN:1,rivA:0,rivB:0,busy:0,cupA:0,cupF:0});pickCP();
  resetItems();$('start').hidden=true;$('end').hidden=true;$('card').hidden=false;startStep(0);
@@ -1111,13 +1154,16 @@ function finish(){
  $('next').textContent=ri===0?'Under a minute. Riley might be out of a job.':'Finish under '+ri+':00 to make '+RANKS[ri-1]+'.';
  $('ladder').innerHTML=RANKS.map((r,i)=>`<li class="${i===ri?'on':''}">${r}<i>${i<4?'under '+(i+1)+':00':'4:00 or more'}</i></li>`).join('');
  $('stats').innerHTML=[[fmt(G.time),'time'],[st.jerks,'lurches'],[st.cams,'cams'],[st.fails,'rivet misses']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
+ {const e={n:G.player||'Anonymous',t:Math.round(G.time*10)/10,d:Date.now()},a=loadB();a.push(e);saveB(a);lastId=e.d;
+  const pl=sortedB().findIndex(x=>x.d===e.d);renderBoards();
+  if(pl>=0)$('next').textContent+=(pl===0?' Top of the board!':' You\'re #'+(pl+1)+' on the board.')}
  $('endp').textContent='Lillie signs off the checklist and Riley gives it a once-over: both chutes packed, 9 shear rivets in (5 on the nose cone, 4 on the body tube). Galah is ready to carry to the rail.';
  if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best',JSON.stringify(best))}catch(_){} }
- $('best').textContent='Best: '+fmt(best.time)+' · '+RANKS[rankIdx(best.time)];
  tmo(()=>{$('end').hidden=false},900);
 }
 $('go').onclick=begin;
 $('howto').onclick=()=>{const pn=$('start').querySelector('.panel'),o=pn.classList.toggle('open');$('howto').setAttribute('aria-expanded',o);$('howto').textContent=o?'Hide how to play':'How to play'};$('again').onclick=()=>{GEN++;begin()};
+$('toTitle').onclick=()=>{quitTitle();renderBoards();$('name').focus();$('name').select()};
 function pauseGame(){if(!G.running||G.paused)return;G.paused=true;G.pauseAt=now;keys.clear();pad.btn=null;if(S)S.grab=null,S.hand=null;$('pause').hidden=false;$('resume').focus()}
 function resume(){if(!G.paused)return;const d=now-G.pauseAt;G.subT+=d;if(A.lock)A.lock+=d;if(A.trans)A.trans+=d;G.paused=false;$('pause').hidden=true}
 function quitTitle(){GEN++;advHide();G.paused=false;G.running=false;G.mode='title';setAct();pad.btn=null;$('pause').hidden=true;$('end').hidden=true;$('card').hidden=true;$('timer').textContent='0:00';resetItems();Object.assign(G,{sepA:1,sepN:1,tA:1,tN:1,cupA:0,cupF:0,rivA:0,rivB:0});$('start').hidden=false}
