@@ -371,13 +371,31 @@ function drawBody(c,lod){
  c.strokeStyle='#3b1a2c';c.lineWidth=15;c.strokeText('GALAH',0,0);c.strokeStyle='#e88aa1';c.lineWidth=8;c.strokeText('GALAH',0,0);
  g=c.createLinearGradient(0,-50,0,50);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#eef0f2');g.addColorStop(1,'#c9ccd1');c.fillStyle=g;c.fillText('GALAH',0,0);c.restore();
  // flag
- c.save();c.translate(2570,-64);c.fillStyle='#1f2f6b';c.fillRect(0,0,60,32);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.lineTo(30,16);c.moveTo(30,0);c.lineTo(0,16);c.stroke();c.strokeStyle='#c8102e';c.lineWidth=3;c.beginPath();c.moveTo(15,0);c.lineTo(15,16);c.moveTo(0,8);c.lineTo(30,8);c.stroke();c.fillStyle='#fff';for(const[a,b]of[[44,8],[50,18],[40,22],[46,27],[14,25]]){c.beginPath();c.arc(a,b,2.2,0,TAU);c.fill()}c.restore();
+ c.save();c.translate(2495,-64);c.fillStyle="#1f2f6b";c.fillRect(0,0,60,32);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(0,0);c.lineTo(30,16);c.moveTo(30,0);c.lineTo(0,16);c.stroke();c.strokeStyle='#c8102e';c.lineWidth=3;c.beginPath();c.moveTo(15,0);c.lineTo(15,16);c.moveTo(0,8);c.lineTo(30,8);c.stroke();c.fillStyle='#fff';for(const[a,b]of[[44,8],[50,18],[40,22],[46,27],[14,25]]){c.beginPath();c.arc(a,b,2.2,0,TAU);c.fill()}c.restore();
  // USYD Rocketry logo: orange sun, dark rocket
- c.save();c.translate(2775,-30);c.fillStyle='#e8642a';c.beginPath();c.arc(0,0,30,0,TAU);c.fill();c.rotate(-.9);c.fillStyle='#2b2b30';c.beginPath();c.moveTo(-48,0);c.lineTo(28,-6);c.lineTo(40,0);c.lineTo(28,6);c.closePath();c.fill();c.fillRect(-30,-12,10,24);c.restore();
+ c.save();c.translate(2615,0);c.scale(.85,.85);usydLogo(c,0,0);c.restore();
  // end cap
  g=c.createLinearGradient(0,-60,0,60);g.addColorStop(0,'#777');g.addColorStop(.25,'#eee');g.addColorStop(1,'#555');c.fillStyle=g;c.fillRect(0,-90,40,180);
  shade(c,0,BODY,RT);c.restore();
  c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=2.5;outline(c,0,BODY,rBody,lod?25:10);c.stroke();
+}
+function usydLogo(c,x0,y0){
+ c.save();c.translate(x0,y0);
+ // wordmark, reading downwards
+ c.save();c.rotate(Math.PI/2);c.fillStyle='rgba(52,44,48,.9)';c.textBaseline='alphabetic';c.textAlign='center';
+ c.font='500 60px Barlow,sans-serif';c.fillText('USYD',0,0);
+ c.font='600 15px Barlow,sans-serif';c.fillText('Rocketry Team',0,16);c.restore();
+ // half sun, flat edge along the rocket, dome to the upper right
+ const sx=118,sy=-10,a=Math.atan2(106,115);
+ c.save();c.translate(sx,sy);
+ const g=c.createLinearGradient(0,-56,0,40);g.addColorStop(0,'#4a170b');g.addColorStop(1,'#a8431b');
+ c.beginPath();c.arc(0,0,56,a-Math.PI,a);c.closePath();c.fillStyle=g;c.fill();c.strokeStyle='#ece6e8';c.lineWidth=4;c.stroke();
+ // rocket: exhaust spike, fins, body, nose (upper left to lower right)
+ c.rotate(a);c.translate(-82,0);
+ c.beginPath();c.moveTo(0,0);c.lineTo(32,-3.5);c.lineTo(38,-6);c.lineTo(44,-15);c.lineTo(58,-7);c.lineTo(126,-7);c.lineTo(156,0);c.lineTo(126,7);c.lineTo(58,7);c.lineTo(44,15);c.lineTo(38,6);c.lineTo(32,3.5);c.closePath();
+ c.strokeStyle='#ece6e8';c.lineWidth=7;c.lineJoin='round';c.stroke();c.fillStyle='#1f1e22';c.fill();
+ c.fillStyle='rgba(255,255,255,.22)';c.fillRect(60,-5,64,3);
+ c.restore();c.restore();
 }
 function drawNose(c,lod){
  c.save();outline(c,0,NOSE,rNose,lod?20:6);c.clip();
@@ -426,9 +444,9 @@ function hw(c,e,s,cup){
   c.strokeStyle='#c3c7cc';c.lineWidth=6;c.beginPath();c.ellipse(ex+s*16,0,13,10,0,0,TAU);c.stroke();
  }
 }
-function drawAV(c){
+function drawAV(c,swap){
  shoulder(c,-152);shoulder(c,50);
- hw(c,-152,-1,G.cupA);hw(c,202,1,G.cupF);
+ hw(c,-152,-1,swap?G.cupF:G.cupA);hw(c,202,1,swap?G.cupA:G.cupF);
  c.fillStyle=PINK;c.fillRect(0,-RT,50,2*RT);
  c.fillStyle='#16161a';c.fillRect(22,-RT,6,40);
  c.fillStyle='rgba(0,0,0,.5)';for(const y of[-30,30]){c.beginPath();c.arc(12,y,3,0,TAU);c.fill()}
@@ -646,10 +664,10 @@ function drawSlide(){
  c.save();c.translate(cx,cy);c.scale(z*S.dir,z);c.translate(76,0);
  // table shadow
  c.fillStyle='rgba(60,60,40,.18)';c.beginPath();c.ellipse(-200,RT+18,900,16,0,0,TAU);c.fill();
- drawAV(c);
+ drawAV(c,S.dir<0);
  {const lip0=-SL+S.x;if(lip0<-SL-116){c.strokeStyle='#131315';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-SL-120,4);c.bezierCurveTo(-SL-150,110,lip0+40,110,lip0-30,30);c.stroke()}}
  if((G.joint==='B'&&G.sepA===0)||(G.joint==='A'&&G.sepN===0)){c.save();c.translate(50,0);if(G.joint==='B'){c.scale(-1,1);c.translate(-BODY,0);drawBody(c)}else drawNose(c);c.restore();
-  c.fillStyle='#fff';for(const y of[-30,20]){c.beginPath();c.arc(126,y,4,0,TAU);c.fill()}}
+  c.fillStyle='#141416';for(const y of[-30,20]){c.beginPath();c.arc(126,y,4.5,0,TAU);c.fill()}}
  const lip=-SL+S.x,al=tiltA();
  c.save();c.translate(lip,0);c.rotate(al);
  if(G.joint==='A'){c.translate(-BODY,0);drawBody(c)}else{c.scale(-1,1);drawNose(c)}
@@ -1005,9 +1023,9 @@ function drawRocketScene(c){
  c.save();c.translate(RX(0),y);c.scale(s,s);drawBody(c,true);c.restore();
  c.save();c.translate(RX(P.noseBase),y);c.scale(s,s);drawNose(c,true);c.restore();
  if(G.flash&&now-G.flash<1){const t=items[G.flashKey]?ipos(items[G.flashKey]):target(G.flashKey);if(t){c.strokeStyle='rgba(56,224,123,'+(1-(now-G.flash))+')';c.lineWidth=3;c.beginPath();c.arc(t.x,t.y,20*K+30*K*(now-G.flash),0,TAU);c.stroke()}}
- c.fillStyle='#fafaf5';
- for(let i=0;i<Math.min(G.rivA,2);i++){c.beginPath();c.arc(RX(P.bandAft-76),y-RT*s*.5+i*RT*s,Math.max(1.3,2*K*.6),0,TAU);c.fill()}
- for(let i=0;i<Math.min(G.rivB,2);i++){c.beginPath();c.arc(RX(P.bandFwd+76),y-RT*s*.5+i*RT*s,Math.max(1.3,2*K*.6),0,TAU);c.fill()}
+ c.fillStyle='#141416';
+ for(let i=0;i<Math.min(G.rivA,2);i++){c.beginPath();c.arc(RX(P.bandAft-76),y-RT*s*.5+i*RT*s,Math.max(1.6,2.2*K*.6),0,TAU);c.fill()}
+ for(let i=0;i<Math.min(G.rivB,2);i++){c.beginPath();c.arc(RX(P.bandFwd+76),y-RT*s*.5+i*RT*s,Math.max(1.6,2.2*K*.6),0,TAU);c.fill()}
 }
 function drawAVInset(c){
  if(G.mode!=='scene'||(G.sepA<1&&G.sepN<1))return;
