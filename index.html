@@ -161,7 +161,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
   <p>Pack Galah's drogue and main, rig the shock cords to the AV bay, then close up and pin the nose cone and body tube.</p>
   <ul>
    <li><b>Packing:</b> Lillie, your checklist primary, reads each step out, and Riley, the Flight Systems Lead, chips in with advice. Tap the right part on the table yourself. If you're stuck for 5 seconds, a TAP hint shows you where.</li>
-   <li><b>Sliding:</b> drag the tube toward the AV bay in short pushes. It sticks, then lurches. Don't just shove and hold: it binds and cocks. Keep your drag level too, as pushing up or down cocks the tube, and a cocked tube <b>cams</b> and jams. To free it, drag back out a little.</li>
+   <li><b>Sliding:</b> drag the tube toward the AV bay in short pushes. It sticks, then lurches. Don't just shove and hold: it binds and cams. Keep your drag level too, as pushing up or down cams the tube, and a cammed tube <b>jams</b>. To free it, drag back out a little.</li>
    <li><b>Pinning:</b> hold the arrow pad to move the dark coupler hole: up and down rotate the tube, In and Out shuffle it along the coupler. Holding builds pressure until it lets go and jumps, so let go early. A quick tap is a gentle knock. When the hole fills the ring, insert the shear rivet.</li>
    <li>Keyboard works too: arrow keys move, Space acts, Esc opens the menu.</li>
   </ul>
@@ -550,7 +550,7 @@ const STEPS=[
   {tgt:'avAft',msg:'Drogue cord onto the aft AV bulkhead swivel. Both its protectors cup both drogue charge wells: double layer over the whole face.',fx(){items.cordD.link=1;later(()=>{G.cupA=2;items.cordD.cup=0},.3);flash('avAft')},ok:'Wrenched up. Second person confirms tight.'},
   {tgt:'bodyMouth',msg:'The long end of the drogue cord clips to the aft recovery bulkhead swivel inside the body tube.',fx(){items.cordD.body=1;flash('bodyMouth')}},
   {tgt:'drogue',msg:'Bands off the drogue, then the drogue and cord bundles go in.',fx(){moveTo('drogue','bodyMouth',true);moveTo('cordD','bodyMouth',true)},ok:"Every elastic band is off, I counted. Drogue's in. Time to close it up."}]},
- {t:'slide',joint:'A',tip:"Body tube's longer, so it cocks easier. Watch the tail.",title:'Slide the body tube onto the coupler'},
+ {t:'slide',joint:'A',tip:"Body tube's longer, so it cams easier. Watch the tail.",title:'Slide the body tube onto the coupler'},
  {t:'pins',joint:'A',tip:"Once the first rivet's in, the rest have only a little play. Line them up with the witness marks.",n:4,title:'Pin the body tube: 4 shear rivets'},
  {t:'done'}
 ];
@@ -566,9 +566,9 @@ function adv(msg,kind,dur){const a=$('adv'),cd=$('card');if(cd.hidden)return;$('
 function advHide(){clearTimeout(advT);$('adv').className=''}
 // Riley calls the cam, and now and then gets the direction backwards
 function camCall(q,kind){const real=q>0?'up':'down',lie=R()<.3,d=lie?(real==='up'?'down':'up'):real,o=d==='up'?'down':'up';
- if(kind==='slide')adv(`Stop! It's cammed. The tail's cocked ${d}. Don't force it: back it out a bit and bring the tail ${o} so it's level.`,'bad',4);
+ if(kind==='slide')adv(`Stop! It's cammed. The tail's cammed ${d}. Don't force it: back it out a bit and bring the tail ${o} so it's level.`,'bad',4);
  else adv(`It's jammed, it's cammed on the coupler. Racked ${d} at this end from the twist. Hit Out and ease it back to free it.`,'bad',4);
- if(lie&&R()<.6)tmo(()=>{if((kind==='slide'?S.cam:A.cam)&&G.mode===kind)adv(`Wait, sorry, other way! It's cocked ${real}, not ${d}.`,'bad',3.4)},2600);}
+ if(lie&&R()<.6)tmo(()=>{if((kind==='slide'?S.cam:A.cam)&&G.mode===kind)adv(`Wait, sorry, other way! It's cammed ${real}, not ${d}.`,'bad',3.4)},2600);}
 const toast=(m,k)=>say(m,k);
 function setText(title,text){$('stepno').textContent='Step '+(G.step+1)+' of '+NSTEP;$('title').textContent=title;instr=text;clearTimeout(sayT);const t=$('text');t.textContent=text;t.className=''}
 function setAct(label,fn,label2,fn2){
@@ -624,7 +624,7 @@ function enterSlide(st){
  G.mode='slide';G.joint=st.joint;const dir=st.joint==='A'?1:-1;
  Object.assign(S,{dir,x:-150,v:0,q:(R()-.5)*.2,stuck:true,cam:false,hand:null,side:0,grab:null,kr:.5,slip0:0,seated:false,seatT:0,prof:profile(R,170,6,5,12),zoom:now,lastF:0,kick:0,startCam:G.stats.cams});
  makeSnap();
- setText(st.title,'Drag the '+(st.joint==='A'?'body tube':'nose cone')+' onto the coupler. It sticks, then lurches, and each lurch cocks it. Steer it square by drifting your drag up or down. If it cams, drag back out to free it.');
+ setText(st.title,'Drag the '+(st.joint==='A'?'body tube':'nose cone')+' onto the coupler. It sticks, then lurches, and each lurch adds cam angle. Steer it square by drifting your drag up or down. If it cams, drag back out to free it.');
  setAct();
 }
 function slideFs(x){if(x<=0)return .25;return(5.5+.05*x+S.prof(x))*(1+4*S.q*S.q)}
@@ -713,19 +713,19 @@ function bar(x,y,w,h,frac,col,label,val){
  c.fillStyle='#fff';c.font=`700 ${Math.round(Math.max(13,13*K))}px "Barlow Condensed",sans-serif`;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(label,x,y-6);c.textAlign='right';c.fillText(val,x+w,y-6);
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
-function cockMeter(x,y,w,h,q,cam){
+function camMeter(x,y,w,h,q,cam){
  const c=ctx;c.fillStyle='rgba(20,20,26,.72)';rr(c,x-8,y-22*K-4,w+16,h+22*K+12,10);c.fill();
  const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'#e74c3c');g.addColorStop(.22,'#f39c12');g.addColorStop(.4,'#2ecc71');g.addColorStop(.6,'#2ecc71');g.addColorStop(.78,'#f39c12');g.addColorStop(1,'#e74c3c');
  c.fillStyle=g;rr(c,x,y,w,h,h/2);c.fill();
  const px=x+w/2+clamp(q,-1.1,1.1)/1.1*w/2;c.fillStyle='#fff';c.strokeStyle='#111';c.lineWidth=2;c.beginPath();c.arc(px,y+h/2,h*.85,0,TAU);c.fill();c.stroke();
- c.fillStyle='#fff';c.font=`700 ${Math.round(Math.max(13,13*K))}px "Barlow Condensed",sans-serif`;c.textAlign='left';c.fillText('Cock angle',x,y-6);c.textAlign='right';
+ c.fillStyle='#fff';c.font=`700 ${Math.round(Math.max(13,13*K))}px "Barlow Condensed",sans-serif`;c.textAlign='left';c.fillText('Cam angle',x,y-6);c.textAlign='right';
  c.fillStyle=cam?'#ff8a7a':'#fff';c.fillText(cam?'CAMMED':Math.abs(q)<.35?'Square':Math.abs(q)<.7?'Off-axis':'Binding',x+w,y-6);
 }
 function drawSlideGauges(){
  const h=Math.max(10,9*K),gap=24,w=Math.min(280,(W-28-2*gap)/3),x0=(W-(3*w+2*gap))/2,y=H-16-h-(Lt.port?56:0);
  const eng=clamp(S.x,0,SL);
  bar(x0,y,w,h,eng/SL,'#e0648a','Engagement',Math.round(eng)+' / 152 mm');
- cockMeter(x0+w+gap,y,w,h,S.q,S.cam);
+ camMeter(x0+w+gap,y,w,h,S.q,S.cam);
  const x=x0+2*(w+gap),fs=slideFs(Math.max(S.x,.1));bar(x,y,w,h,S.cam?1:Math.abs(S.lastF)/(fs*1.2),S.cam?'#e74c3c':Math.abs(S.lastF)>fs*.85?'#f39c12':'#2ecc71','Push vs stiction',S.hand==null?'hands off':Math.round(Math.abs(S.lastF)/fs*100)+'%');
 }
 
@@ -859,8 +859,8 @@ function drawAlignGauges(cx,cy,Rl){
  c.fillStyle='#111';c.fillRect(ix+iw/2-2,iy,4,ah/2);c.fillRect(mx-2,iy+ah/2,4,ah/2);
  c.fillStyle='#fff';c.textAlign='left';c.fillText('In / out',ix,iy-6);
  c.textAlign='right';c.fillText(A.trans&&now<A.trans?'rolling…':'off by '+alignErr().toFixed(2)+' mm',ix+iw,iy-6);
- // cock meter
- iy+=48*K+ah;cockMeter(ix,iy,iw,Math.max(10,9*K),A.q,A.cam);
+ // cam meter
+ iy+=48*K+ah;camMeter(ix,iy,iw,Math.max(10,9*K),A.q,A.cam);
  if(A.cam){c.fillStyle='#ff6b5b';c.font=`800 ${Math.round(22*K)}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.strokeStyle='#1c1b20';c.lineWidth=4;c.strokeText('CAMMED: hold Out',cx,cy-Rl*.6);c.fillText('CAMMED: hold Out',cx,cy-Rl*.6)}
 }
 /* ---------------- backdrop for close-ups ---------------- */
