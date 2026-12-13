@@ -370,16 +370,16 @@ function drawBody(c,lod){
  c.translate(2040,6);c.scale(840/mw,1);c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
  c.strokeStyle='#3b1a2c';c.lineWidth=15;c.strokeText('GALAH',0,0);c.strokeStyle='#e88aa1';c.lineWidth=8;c.strokeText('GALAH',0,0);
  g=c.createLinearGradient(0,-50,0,50);g.addColorStop(0,'#ffffff');g.addColorStop(.6,'#eef0f2');g.addColorStop(1,'#c9ccd1');c.fillStyle=g;c.fillText('GALAH',0,0);c.restore();
- // flags (portrait, as on the render): Australian, Aboriginal, Torres Strait Islander
- flags(c,2482,0);
+ // flags side by side: Australian, Aboriginal, Torres Strait Islander
+ flags(c,2474,0);
  // USYD Rocketry logo: orange sun, dark rocket
- c.save();c.translate(2632,0);c.scale(.85,.85);usydLogo(c,0,0);c.restore();
+ c.save();c.translate(2642,0);c.scale(.85,.85);usydLogo(c,0,0);c.restore();
  // end cap
  g=c.createLinearGradient(0,-60,0,60);g.addColorStop(0,'#777');g.addColorStop(.25,'#eee');g.addColorStop(1,'#555');c.fillStyle=g;c.fillRect(0,-90,40,180);
  shade(c,0,BODY,RT);c.restore();
  c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=2.5;outline(c,0,BODY,rBody,lod?25:10);c.stroke();
 }
-// three portrait flags, each drawn landscape (w 50, h 28) then turned a quarter clockwise
+// three flags side by side, landscape
 function flags(c,x0,y0){
  const W=50,H=28;
  const star=(x,y,r,n,inner)=>{c.beginPath();for(let i=0;i<2*n;i++){const a=-Math.PI/2+i*Math.PI/n,rr2=i%2?r*inner:r;c.lineTo(x+Math.cos(a)*rr2,y+Math.sin(a)*rr2)}c.closePath();c.fill()};
@@ -395,7 +395,7 @@ function flags(c,x0,y0){
   c.fillStyle='#fff';c.beginPath();c.moveTo(W/2-8,H*.5);c.quadraticCurveTo(W/2-8,H*.27,W/2,H*.25);c.quadraticCurveTo(W/2+8,H*.27,W/2+8,H*.5);c.lineTo(W/2+5,H*.48);c.quadraticCurveTo(W/2,H*.4,W/2-5,H*.48);c.closePath();c.fill();
   for(const dx of[-6,-3,0,3,6]){c.fillRect(W/2+dx-.6,H*.2,1.2,H*.1)}
   star(W/2,H*.63,3.6,5,.42)};
- let x=x0;for(const f of[aus,abo,tsi]){c.save();c.translate(x+H/2,y0);c.rotate(Math.PI/2);c.translate(-W/2,-H/2);f();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=.8;c.strokeRect(0,0,W,H);c.restore();x+=H+5}
+ const sc=.74;let x=x0;for(const f of[aus,abo,tsi]){c.save();c.translate(x,y0-H*sc/2);c.scale(sc,sc);f();c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.strokeRect(0,0,W,H);c.restore();x+=W*sc+4}
 }
 function usydLogo(c,x0,y0){
  c.save();c.translate(x0,y0);
