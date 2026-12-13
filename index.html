@@ -882,13 +882,13 @@ function drawBackdrop(){
 const MG={};
 function camMini(){const z=Math.min(W/860,H*(Lt.port?.46:.64)/440);return{z,cx:W*.5,cy:H*(Lt.port?.6:.635)}}
 function toV(x,y){const{z,cx,cy}=camMini();return{x:(x-cx)/z,y:(y-cy)/z}}
-// the drogue's gores are shorter than the main's (same width); its Z-fold still finishes the same size
+// the drogue's gores are shorter than the main's (same width); folded once it finishes the same size as before
 const XS=-330,HS=50,HH=140;let XA=330;
 const wF=x=>lerp(HS,HH,(x-XS)/(XA-XS));
 const NGORE=ch=>ch==='drogue'?8:14;
 function shadeC(col,k){const n=parseInt(col.slice(1),16);return`rgb(${Math.round((n>>16)*k)},${Math.round((n>>8&255)*k)},${Math.round((n&255)*k)})`}
 const curMv=()=>MG.moves&&MG.moves[MG.mi];
-const DRAGS={gore:1,fold:1,xfold:1,push:1,ring:1,flap:1,flapB:1,flapL:1,flapR:1,roll:1};
+const DRAGS={lflap:1,gore:1,fold:1,xfold:1,push:1,ring:1,flap:1,flapB:1,flapL:1,flapR:1,roll:1};
 // protector outline for the wrap game
 // sits a little high so no protector sticks out past both a side fold and the bottom fold (no stray corners)
 function protShapes(ch){
@@ -899,7 +899,7 @@ function protShapes(ch){
 const WX={xl:-95,xr:95,yt:10,yb:70};
 const MOVES={
  fold(st){
-  XA=st.ch==='drogue'?170:330;
+  XA=st.ch==='drogue'?110:330;
   const mv=[],n=NGORE(st.ch),half=n/2;
   mv.push({t:'slots',say:'Lines into the rigger jig first. Drag the left group, the centre pull-down and the right group into their slots.',
    items:[{id:0,home:{x:-290,y:170},slot:{x:-374,y:-24},name:'left group'},{id:1,home:{x:-170,y:192},slot:{x:-374,y:0},name:'centre pull-down'},{id:2,home:{x:-50,y:170},slot:{x:-374,y:24},name:'right group'}],
@@ -921,9 +921,8 @@ const MOVES={
   mv.push({t:'fold',L:.2333,dir:1,say:dro?'Fold it into thirds, covering the lines. Top third down.':'Fold it into thirds. Top third down.',a:{x:x0,y:-w0*.7},b:{x:x0,y:w0*.2333}});
   mv.push({t:'fold',L:-.2333,dir:-1,say:dro?'Bottom third up. The lines are all tucked inside now.':'Bottom third up. That gives you a long, neat rectangle.',a:{x:x0,y:w0*.7},b:{x:x0,y:-w0*.2333}});
   if(dro){
-   // Z-fold the whole canopy in three: the apex section tucks under, then the pair folds over toward the skirt
-   mv.push({t:'xfold',Lx:110,under:1,say:'Z-fold the canopy. Tuck the apex end under.',a:{x:XA-14,y:0},b:{x:220-XA+14,y:0}});
-   mv.push({t:'xfold',Lx:-110,say:'Now fold it back over toward the skirt. Nice tight Z.',a:{x:96,y:0},b:{x:-316,y:0}});
+   // one fold over, apex onto skirt: two equal halves
+   mv.push({t:'xfold',Lx:(XS+XA)/2,say:'Fold it over once, apex end onto the skirt end. Both halves the same length.',a:{x:XA-14,y:0},b:{x:XS+14,y:0}});
   }else mv.push({t:'auto',dur:.9,say:'Off the jig. That long rectangle goes straight into the bag.',pre(){MG.offJig=1}});
   return mv;
  },
@@ -947,19 +946,20 @@ const MOVES={
   mv.push({t:'flap',say:'Close the mouth flap over the canopy.',a:{x:178,y:0},b:{x:22,y:0}});
   const wps=[],lanes=[-72,-36,0,36,72],xs=[-40,-110,-180,-250];
   for(const ly of lanes){for(const x of xs)wps.push({x,y:ly-7});for(let i=3;i>=0;i--)wps.push({x:xs[i],y:ly+7})}
-  mv.push({t:'thread',wps,say:'Stow the shroud lines. Drag them along each column of loops to the far end and back, then on to the next column.'});
+  mv.push({t:'thread',wps,start:{x:BAG.B.x,y:BAG.B.y},origin:{x:20,y:-86},say:'Stow the shroud lines. Grab the quick link and drag it along each column of loops to the far end and back, then on to the next column. The lines end at the last loop.'});
+  mv.push({t:'lflap',say:'Fold the line flap over so it covers all the stowed lines.',a:{x:-140,y:BAG.h+LFH*.3},b:{x:-140,y:BAG.h-LFH}});
   return mv;
  }
 };
 const MINI_END={
- fold(){if(MG.ch==='drogue'){items.drogue.fold=1;items.drogue.foldT=1;return'Drogue folded: lines laid in, gores folded over them, Z-folded. Tick.'}items.main.fold=1;items.main.foldT=1;return'Main folded. Every gore flat.'},
+ fold(){if(MG.ch==='drogue'){items.drogue.fold=1;items.drogue.foldT=1;return'Drogue folded: lines laid in, gores folded over them, folded in half. Tick.'}items.main.fold=1;items.main.foldT=1;return'Main folded. Every gore flat.'},
  wrap(){if(MG.ch==='drogue'){items.drogue.wrapped=true;items.drogue.bands=2;items.hexD.hide=true;return'Quick link accessible, nothing exposed. Tick.'}items.bag.wrapped=true;items.hexM.hide=true;return'No shroud lines showing. Lovely.'},
- bag(){items.main.hide=true;items.bag.st=2;return'All twenty loops stowed. Nice even bights.'}
+ bag(){items.main.hide=true;items.bag.st=2;return'All twenty loops stowed and the flap closed over them.'}
 };
 function enterMini(st){
  G.mode='mini';makeSnap();
  Object.assign(MG,{kind:st.t,ch:st.ch||'main',title:st.title,cols:(st.ch==='drogue'?items.drogue:items.main).cols,zoom:now,mi:0,p:0,m:0,drag:null,anim:null,t0:now,hintK:-1,
-  layers:[],xf:[],g:0,weights:0,offJig:0,linesZ:0,placed:false,bpos:null,fo:[],rolls:0,tuck:0,bands:[0,0],pushes:0,ring:0,flap:0,ti:0,tip:null,ending:0,rust:0});
+  layers:[],xf:[],g:0,weights:0,offJig:0,linesZ:0,placed:false,bpos:null,fo:[],rolls:0,tuck:0,bands:[0,0],pushes:0,ring:0,flap:0,lflap:0,ti:0,tip:null,ending:0,rust:0});
  MG.moves=MOVES[st.t](st);for(const m of MG.moves)if(m.items)for(const it of m.items)it.placed=false;
  setAct();startMove();
 }
@@ -975,6 +975,7 @@ function finishMove(){
  else if(mv.t==='push')MG.pushes++;
  else if(mv.t==='ring')MG.ring=1;
  else if(mv.t==='flap')MG.flap=1;
+ else if(mv.t==='lflap')MG.lflap=1;
  else if(mv.t==='drop')MG.placed=true;
  mv.done&&mv.done();
  if(mv.ok)say(mv.ok,'good',1.8);
@@ -1020,7 +1021,7 @@ function miniMove(x,y){
   const pv=MG.lastV||v;MG.lastV=v;
   while(MG.ti<mv.wps.length){const w=mv.wps[MG.ti];if(segD(pv,v,w)<Math.max(18,14/camMini().z)){MG.ti++;tone('sine',520+MG.ti*12,420,.04,.08)}else break}
   const anc=MG.ti?mv.wps[MG.ti-1]:threadStart(mv);
-  if(Math.hypot(v.x-anc.x,v.y-anc.y)>(mv.snap||120)){MG.drag=null;MG.tip=null;G.stats.redo=(G.stats.redo||0)+1;scrape(.12,.2);adv(mv.t==='lay'?"Easy, it pulled out of your hand. Follow the dashed path, don't cut corners.":"Easy, it pulled out of your hand. Thread it through the next loop, don't jump ahead.",'bad',3)}
+  if((MG.ti||mv.t==='lay')&&Math.hypot(v.x-anc.x,v.y-anc.y)>(mv.snap||120)){MG.drag=null;MG.tip=null;G.stats.redo=(G.stats.redo||0)+1;scrape(.12,.2);adv(mv.t==='lay'?"Easy, it pulled out of your hand. Follow the dashed path, don't cut corners.":"Easy, it pulled out of your hand. Thread it through the next loop, don't jump ahead.",'bad',3)}
   if(MG.ti>=mv.wps.length){MG.drag=null;MG.tip=null;later(()=>{if(curMv()===mv)finishMove()},.3)}
  }
 }
@@ -1046,7 +1047,7 @@ function miniStep(){
  if(MG.anim){const a=MG.anim,t=clamp((now-a.t0)/a.d,0,1),e=ease(t);MG.p=lerp(a.from,a.to,e);if(a.m0!=null)MG.m=lerp(a.m0,a.m1,e);
   if(t>=1){MG.anim=null;MG.p=a.to;if(a.to===1)finishMove()}}
  const mv=curMv();
- if(mv&&mv.t!=='auto'&&!MG.drag&&!MG.ending&&now-MG.t0>7&&MG.hintK!==MG.mi){MG.hintK=MG.mi;adv(mv.t==='taps'?'Tap the dashed band spots on the bundle.':mv.t==='thread'?'Grab the end of the lines where the glowing ring is and drag it into the next loop.':mv.t==='lay'?'Grab the quick link at the glowing ring and drag it along the dashed path.':'Grab the glowing handle and drag it along the arrow.','',3.4)}
+ if(mv&&mv.t!=='auto'&&!MG.drag&&!MG.ending&&now-MG.t0>7&&MG.hintK!==MG.mi){MG.hintK=MG.mi;adv(mv.t==='taps'?'Tap the dashed band spots on the bundle.':mv.t==='thread'?'Grab the quick link on the end of the lines where the glowing ring is and drag it into the next loop.':mv.t==='lay'?'Grab the quick link at the glowing ring and drag it along the dashed path.':'Grab the glowing handle and drag it along the arrow.','',3.4)}
 }
 function segD(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy;const t=L2?clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/L2,0,1):0;return Math.hypot(a.x+dx*t-p.x,a.y+dy*t-p.y)}
 function threadStart(mv){return mv&&mv.start||{x:20,y:-86}}
@@ -1165,7 +1166,8 @@ function drawBundle(c,x,y){
   c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(72,0);c.lineTo(100,0);c.stroke();
  }else{
   c.fillStyle='#b48f22';rr(c,-95,-30,190,60,10);c.fill();ripstop(c,-95,-30,190,60,8,'rgba(255,240,200,.25)');c.strokeStyle='#7e6315';c.lineWidth=1.5;rr(c,-95,-30,190,60,10);c.stroke();
-  for(let i=0;i<5;i++){const y=-20+i*10;lineStrand(c,[{x:60,y:y-2},{x:-70,y:y-2},{x:-70,y:y+2},{x:60,y:y+2}],1,'#1d1d21',1.8);c.strokeStyle='#2a2a2e';c.lineWidth=2.2;for(const xx of[40,5,-30,-62]){c.beginPath();c.moveTo(xx,y-4.5);c.lineTo(xx,y+4.5);c.stroke()}}
+  // line flap closed over the stowed lines
+  c.fillStyle='#a8851e';rr(c,-82,-27,150,54,8);c.fill();c.strokeStyle='#7e6315';c.lineWidth=1.5;c.stroke();
   c.fillStyle='#3a3530';c.fillRect(95,-4,10,8);
  }
  qlinkH(c,100,132,0);c.restore()}
@@ -1197,7 +1199,7 @@ function drawWrap(c,z){
 }
 
 /* ----- bag drawing ----- */
-const BAG={x0:-300,x1:100,h:100,B:{x:362,y:150}};
+const BAG={x0:-300,x1:100,h:100,B:{x:362,y:150}},LFH=196;
 function bagLoops(){const a=[];for(const y of[-72,-36,0,36,72])for(const x of[-40,-110,-180,-250])a.push({x,y});return a}
 function drawBagGame(c,z){
  const mv=curMv(),{x0,x1,B}=BAG,ins=(MG.pushes+(mv&&mv.t==='push'?MG.p:0))*120,full=Math.min(1,ins/360),hh=lerp(80,100,full);
@@ -1222,15 +1224,19 @@ function drawBagGame(c,z){
  {const s=MG.flap?-1:mv&&mv.t==='flap'?sOf(MG.p):1;c.save();c.translate(x1,0);c.scale(s,1);c.fillStyle=s<0?'#9e7c1c':'#a8851e';rr(c,0,-hh,80,2*hh,14);c.fill();c.strokeStyle='#7e6315';c.lineWidth=2;c.stroke();c.restore()}
  // stowed lines and the loops over them
  const loops=bagLoops();
- if(thr){const tm=MG.moves.find(o=>o.t==='thread'),pts=[threadStart(tm),...tm.wps.slice(0,MG.ti)];const tip=threadTip(tm);if(MG.tip)pts.push(MG.tip);
-  lineBundle(c,pts,5,12,2.3);
-  const q={x:(tip.x+B.x)/2,y:Math.max(tip.y,B.y)+70},tail=[];for(let t=0;t<=1.001;t+=.05){const u=1-t;tail.push({x:u*u*tip.x+2*u*t*q.x+t*t*B.x,y:u*u*tip.y+2*u*t*q.y+t*t*B.y})}
-  lineBundle(c,tail,6,15,2.4)}
+ if(thr){const tm=MG.moves.find(o=>o.t==='thread'),pts=[tm.origin,...tm.wps.slice(0,MG.ti)];const tip=threadTip(tm);if(MG.tip)pts.push(MG.tip);
+  if(!MG.tip&&MG.ti<tm.wps.length)pts.push(tip);lineBundle(c,pts,5,12,2.3);
+  // the quick link rides on the end of the lines
+  const e=pts[pts.length-1],d=pts[pts.length-2]||{x:e.x-1,y:e.y},an=Math.atan2(e.y-d.y,e.x-d.x);c.save();c.translate(e.x,e.y);c.rotate(an);c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(0,0);c.lineTo(16,0);c.stroke();qlinkH(c,14,46,0);c.restore()}
  for(const l of loops){c.strokeStyle='#26262a';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(l.x,l.y-14);c.lineTo(l.x,l.y+14);c.stroke();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(l.x-1.5,l.y-12);c.lineTo(l.x-1.5,l.y+12);c.stroke()}
  // reefing ring
  {const t=MG.ring?1:mv&&mv.t==='ring'?MG.p:0,a={x:318,y:126},b={x:132,y:18};if(!thr){const p=MG.ring&&MG.flap?null:{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)};if(p){c.strokeStyle='#8d9095';c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,11,0,TAU);c.stroke();c.strokeStyle='#e1e3e6';c.lineWidth=1.5;c.stroke()}}}
- // bridle and link
- c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x+26,B.y);c.stroke();qlinkH(c,B.x+24,B.x+56,B.y);
+ // quick link on the end of the lines (until they're being stowed)
+ if(!thr){c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(B.x,B.y);c.lineTo(B.x+26,B.y);c.stroke();qlinkH(c,B.x+24,B.x+56,B.y)}
+ // line flap: hinged on the bottom edge, propped open until it's folded up over the stowed lines
+ {const t=MG.lflap?1:mv&&mv.t==='lflap'?MG.p:0;if(mv&&mv.t==='thread'||MG.ti>=1||t>0){const s=lerp(.3,-1,t),fh=LFH;c.save();c.translate(0,BAG.h);c.scale(1,s);
+  c.fillStyle=s<0?'#a8851e':'#9e7c1c';rr(c,x0+8,0,300,fh,16);c.fill();c.strokeStyle='#7e6315';c.lineWidth=2/Math.max(.3,Math.abs(s));c.stroke();
+  c.save();rr(c,x0+8,0,300,fh,16);c.clip();ripstop(c,x0+8,0,300,fh,10,'rgba(255,240,200,.18)');c.restore();c.restore()}}
  if(mv&&mv.t==='thread'&&!MG.ending){const w=mv.wps[MG.ti];if(w){const tp=threadTip(mv);if(!MG.drag){vRing(c,tp.x,tp.y,z,now-MG.t0>5);vArrow(c,tp.x,tp.y,w.x,w.y,z)}else{c.save();c.strokeStyle='rgba(46,204,113,.85)';c.lineWidth=3/z;c.beginPath();c.arc(w.x,w.y,18,0,TAU);c.stroke();c.restore()}}
   c.save();c.font=`800 ${15/z*K}px "Barlow Condensed",sans-serif`;c.fillStyle='rgba(28,27,32,.7)';c.textAlign='left';c.fillText(Math.floor(MG.ti/2)+' / 20 loops',x0,-hh-14);c.restore()}
 }
@@ -1397,14 +1403,12 @@ function bagDraw(c,p,it,s){
  // elastic stow loops sewn across the mouth panel, there from the start
  const ex=[p.x+1*K,p.x+8*K,p.x+15*K,p.x+22*K];
  if(st>=2){
-  // shroud lines z-folded through the loops: a bight between each pair
-  c.lineWidth=Math.max(1.5,1.7*K);for(let j=0;j<3;j++){c.strokeStyle=j===1?'#c8282e':'#1b1b1d';const yy=y-h*.22+j*h*.22;c.beginPath();c.moveTo(p.x-6*K,yy);
-   for(let k=0;k<ex.length;k++){c.lineTo(ex[k],yy);if(k<ex.length-1){const m=(ex[k]+ex[k+1])/2;c.bezierCurveTo(m-1*K,yy-(k%2?-4:4)*K,m+1*K,yy-(k%2?-4:4)*K,ex[k+1],yy)}}
-   c.stroke()}
+  // lines stowed in the loops, line flap closed over them
+  c.fillStyle='#a8851e';c.strokeStyle='#7e6315';c.lineWidth=1.2;rr(c,p.x-5*K,y-h*.46,30*K,h*.92,2.5*K);c.fill();c.stroke();
   // mouth flap closed over the canopy
   c.fillStyle='#9e7c1c';c.strokeStyle='#7e6315';c.lineWidth=1.2;c.beginPath();c.moveTo(x1-1*K,y-h/2);c.lineTo(x1+4*K,y-h/2+2*K);c.lineTo(x1+4*K,y+h/2-2*K);c.lineTo(x1-1*K,y+h/2);c.closePath();c.fill();c.stroke();
  }
- for(const xx of ex){c.strokeStyle='#2a2a2e';c.lineWidth=Math.max(1.2,1.4*K);c.beginPath();
+ if(st<2)for(const xx of ex){c.strokeStyle='#2a2a2e';c.lineWidth=Math.max(1.2,1.4*K);c.beginPath();
   c.lineWidth=Math.max(1.6,2*K);c.moveTo(xx,y-h*.44);c.lineTo(xx,y+h*.44);c.stroke()}
  if(st===1){c.lineWidth=1.2;for(let j=0;j<6;j++){c.strokeStyle=j%2?'#c8282e':'#1b1b1d';c.beginPath();c.moveTo(x1,y-6*K+j*2.4*K);for(let t=0;t<=1.001;t+=.1)c.lineTo(x1+t*46*K,y-6*K+j*2.4*K+Math.sin(t*12+j)*6*K*(1-t*.3));c.stroke()}
   c.fillStyle='#e8e9ea';c.strokeStyle='#8d9095';c.lineWidth=1;c.beginPath();c.ellipse(x1+1.5*K,y,2*K,h*.42,0,0,TAU);c.fill();c.stroke()}
