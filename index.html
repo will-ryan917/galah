@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#7fb8e0">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <meta name="claude:search" content="A hands-on rocketry game about integrating the recovery system of a pink and grey student rocket on a white folding table in a sunny rural paddock. Pack the drogue and main parachutes and shock cords, then fight stick-slip friction and camming to slide the body tube and nose cone onto the avionics coupler and line up the shear pin holes. Works with touch or mouse.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,7 +163,7 @@ button.light{background:#fff;color:#1c1b20;box-shadow:inset 0 0 0 2px #d6cdd3}
    <li><b>Packing:</b> Lillie, your checklist primary, reads each step out, and Riley, the Flight Systems Lead, chips in with advice. Tap the right part on the table yourself. If you're stuck for 5 seconds, a TAP hint shows you where.</li>
    <li><b>Folding and wrapping:</b> drag the glowing handle along the arrow to flake gores, fold the canopy, roll the protector burrito and thread the shroud lines through the bag's loops. Each gore's corner has to land on its mark, so steer against the drag.</li>
    <li><b>Sliding:</b> drag the tube toward the AV bay in short pushes. It sticks, then lurches. Don't just shove and hold: it binds and cams. Keep your drag level too, as pushing up or down cams the tube, and a cammed tube <b>jams</b>. To free it, drag back out a little.</li>
-   <li><b>Pinning:</b> hold the arrow pad to move the dark coupler hole: up and down rotate the tube, In and Out shuffle it along the coupler. Holding builds pressure until it lets go and jumps, so let go early. A quick tap is a gentle knock. When the hole fills the ring, insert the shear rivet.</li>
+   <li><b>Pinning:</b> get the dark coupler hole into the middle of the ring, then press Insert shear rivet. Up and Down twist the tube, In and Out slide it along the coupler. Tap an arrow for a small nudge. Holding pushes harder until it jumps, so let go early. If it cams, hold Out to free it.</li>
    <li>Keyboard works too: arrow keys move, Space acts, Esc opens the menu.</li>
   </ul>
   <label class="nm" for="name">Your name, for the leaderboard<input id="name" maxlength="20" autocomplete="nickname" enterkeyhint="go" spellcheck="false" placeholder="e.g. Lillie"><small id="nmerr" hidden>Pop your name in first so you go on the board.</small></label>
@@ -733,7 +733,7 @@ function enterAlign(st){
  Object.assign(A,{dir,n:st.n,idx:0,phi:0,a:0,vp:0,va:0,sp:true,sa:true,q:(S.q||0)*.5,cam:false,hp:null,ha:null,grab:null,
   tp:sgn*(5+R()*9),ta:-(.25+R()*.55),pin:null,lock:0,rivets:[],kbp:null,kba:null,kp:.5,ka:.5,p0:0,a0:0,pp:profile(R,260,6,6,9),pa:profile(R,60,5,2,6),trans:0,jam:0,done:false});
  makeSnap();
- setText(st.title,'Hold the arrows to move the dark coupler hole into the ring. It sticks then jumps, so ease off early. Tap an arrow for a gentle knock. Twist too hard and it cams; hold Out to free it.');
+ setText(st.title,'Get the dark hole in the middle of the ring, then press Insert shear rivet. Up and Down twist the tube; In and Out slide it along. Tap an arrow for a small nudge. If you hold one, it sticks and then jumps, so let go early. If it says CAMMED, hold Out until it frees.');
  $('pl').textContent=dir===1?'In':'Out';$('pr').textContent=dir===1?'Out':'In';$('dpad').querySelector('[data-d=l]').setAttribute('aria-label',dir===1?'Push in':'Pull out');$('dpad').querySelector('[data-d=r]').setAttribute('aria-label',dir===1?'Pull out':'Push in');pad.btn=null;keys.clear();
  setAct('Insert shear rivet',insertRivet);
 }
@@ -743,7 +743,7 @@ function fsP(){return(A.pin?.55:1)*(3.5+A.pp((A.phi+32)*4))*(1+3*A.q*A.q)}
 function fsA(){return(A.pin?.55:1)*(4+A.pa((A.a+3)*10))*(1+2*A.q*A.q)}
 function alignStep(dt){
  // drive from D-pad or arrow keys: up/down move the coupler hole up/down (rotation), left/right move it sideways (in/out)
- const b=pad.btn,dp=(keys.has('ArrowUp')||b==='u'?1:0)-(keys.has('ArrowDown')||b==='d'?1:0),dx=(keys.has('ArrowRight')||b==='r'?1:0)-(keys.has('ArrowLeft')||b==='l'?1:0);
+ const b=pad.btn,dp=(keys.has('ArrowDown')||b==='d'?1:0)-(keys.has('ArrowUp')||b==='u'?1:0),dx=(keys.has('ArrowRight')||b==='r'?1:0)-(keys.has('ArrowLeft')||b==='l'?1:0);
  if(dp||dx){A.kbp=A.kbp??A.phi;A.kba=A.kba??A.a;A.kbp+=dp*1.3*dt;A.kba+=-A.dir*dx*.85*dt;A.kbp=clamp(A.kbp,A.phi-2.6,A.phi+2.6);A.kba=clamp(A.kba,A.a-1.6,A.a+1.6);A.hp=dp?A.kbp:null;A.ha=dx?A.kba:null;if(!dp)A.kbp=null;if(!dx)A.kba=null}
  else{A.kbp=A.kba=null;A.hp=A.ha=null}
  if(A.trans&&now<A.trans)return;
@@ -888,9 +888,10 @@ function shadeC(col,k){const n=parseInt(col.slice(1),16);return`rgb(${Math.round
 const curMv=()=>MG.moves&&MG.moves[MG.mi];
 const DRAGS={gore:1,fold:1,xfold:1,push:1,ring:1,flap:1,flapB:1,flapL:1,flapR:1,roll:1};
 // protector outline for the wrap game
+// sits a little high so no protector sticks out past both a side fold and the bottom fold (no stray corners)
 function protShapes(ch){
- if(ch==='main')return[[[0,-182],[182,0],[0,182],[-182,0]]];
- const hx=(r,o)=>{const a=[];for(let i=0;i<6;i++){const t=(o+60*i)*Math.PI/180;a.push([Math.cos(t)*r,Math.sin(t)*r])}return a};
+ if(ch==='main')return[[[0,-199],[182,-17],[0,165],[-182,-17]]];
+ const hx=(r,o)=>{const a=[];for(let i=0;i<6;i++){const t=(o+60*i)*Math.PI/180;a.push([Math.cos(t)*r,Math.sin(t)*r-48])}return a};
  return[hx(160,0),hx(172,-90)];
 }
 const WX={xl:-95,xr:95,yt:10,yb:70};
@@ -935,9 +936,9 @@ const MOVES={
   for(let i=0;i<3;i++)mv.push({t:'push',say:i===0?"Apex first: push the folded main into the deployment bag. It goes in three pushes. Don't stuff it.":i===1?'Push the next section in.':'Last section in, skirt at the mouth.',a:{x:460-120*i,y:0},b:{x:340-120*i,y:0}});
   mv.push({t:'ring',say:'Slide the reefing ring down the lines to the canopy.',a:{x:318,y:126},b:{x:132,y:18}});
   mv.push({t:'flap',say:'Close the mouth flap over the canopy.',a:{x:178,y:0},b:{x:22,y:0}});
-  const wps=[],cols=[-10,-70,-130,-190,-250],rows=[-66,-22,22,66];
-  for(const cx of cols){for(const ry of rows)wps.push({x:cx+9,y:ry});for(let r=3;r>=0;r--)wps.push({x:cx-9,y:rows[r]})}
-  mv.push({t:'thread',wps,say:'Stow the shroud lines. Drag them down through each column of loops and back up, then on to the next column.'});
+  const wps=[],lanes=[-72,-36,0,36,72],xs=[-40,-110,-180,-250];
+  for(const ly of lanes){for(const x of xs)wps.push({x,y:ly-7});for(let i=3;i>=0;i--)wps.push({x:xs[i],y:ly+7})}
+  mv.push({t:'thread',wps,say:'Stow the shroud lines. Drag them along each column of loops to the far end and back, then on to the next column.'});
   return mv;
  }
 };
@@ -1044,7 +1045,15 @@ function vRing(c,x,y,z,strong){const pu=.5+.5*Math.sin(now*5),r=(15+pu*4)/z;c.sa
 function vArrow(c,x0,y0,x1,y1,z){const d=Math.hypot(x1-x0,y1-y0);if(d<8)return;c.save();c.strokeStyle='rgba(28,27,32,.45)';c.fillStyle='rgba(28,27,32,.45)';c.lineWidth=2.5/z;c.setLineDash([7/z,6/z]);c.lineDashOffset=-now*30/z;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.setLineDash([]);
  const a=Math.atan2(y1-y0,x1-x0),h=11/z;c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-Math.cos(a-.45)*h,y1-Math.sin(a-.45)*h);c.lineTo(x1-Math.cos(a+.45)*h,y1-Math.sin(a+.45)*h);c.closePath();c.fill();c.restore()}
 function vLabel(c,t,x,y,z){c.save();c.font=`800 ${Math.round(Math.max(14,15*K))/z}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.lineJoin='round';c.fillStyle='#ffd23f';c.strokeStyle='#1c1b20';c.lineWidth=4/z;c.strokeText(t,x,y);c.fillText(t,x,y);c.restore()}
-function lineStrand(c,pts,z,col,w){c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(70,64,52,.55)';c.lineWidth=(w||4)+1.6;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.strokeStyle=col||'#f1ecdd';c.lineWidth=w||4;c.stroke();c.restore()}
+function lineStrand(c,pts,z,col,w){c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle='rgba(150,150,156,.55)';c.lineWidth=(w||4)+1.6;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.strokeStyle=col||'#1d1d21';c.lineWidth=w||4;c.stroke();c.restore()}
+function offsetPath(pts,d){return pts.map((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1;return{x:p.x-dy/L*d,y:p.y+dx/L*d}})}
+// a bundle of several shroud lines lying side by side
+function lineBundle(c,pts,n,spread,w){if(pts.length<2)return;c.save();c.lineCap='round';c.lineJoin='round';
+ const tr=q=>{c.beginPath();q.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y))};
+ tr(pts);c.strokeStyle='rgba(40,40,45,.18)';c.lineWidth=spread+w+3;c.stroke();
+ const sh=['#1a1a1e','#2c2c32','#141417','#34343a','#202025','#29292e','#17171a'];
+ for(let i=0;i<n;i++){const q=offsetPath(pts,n>1?(i/(n-1)-.5)*spread:0);tr(q);c.strokeStyle='rgba(165,165,172,.7)';c.lineWidth=w+1.6;c.stroke();c.strokeStyle=sh[i%sh.length];c.lineWidth=w;c.stroke()}
+ c.restore()}
 function ripstop(c,x,y,w,h,step,col){c.save();c.strokeStyle=col||'rgba(255,255,255,.14)';c.lineWidth=.8;for(let i=x;i<=x+w;i+=step){c.beginPath();c.moveTo(i,y);c.lineTo(i,y+h);c.stroke()}for(let j=y;j<=y+h;j+=step){c.beginPath();c.moveTo(x,j);c.lineTo(x+w,j);c.stroke()}c.restore()}
 function qlinkH(c,x0,x1,y,w){w=w||7;c.save();c.lineWidth=3.2;c.strokeStyle='#6e747b';c.beginPath();c.moveTo(x0+w,y-w);c.lineTo(x1-w,y-w);c.arc(x1-w,y,w,-Math.PI/2,Math.PI/2);c.lineTo(x0+w,y+w);c.arc(x0+w,y,w,Math.PI/2,Math.PI*1.5);c.closePath();c.stroke();c.fillStyle='#9aa0a7';c.fillRect(x0+(x1-x0)*.38,y-w-2.5,(x1-x0)*.24,2*w+5);c.restore()}
 
@@ -1086,18 +1095,19 @@ function drawJigAndLines(c){
   c.fillStyle='rgba(60,40,10,.5)';for(const y of sY)c.fillRect(-392,y-2,36,4);
  }
  const slotMv=mv&&mv.t==='slots'?mv:MG.moves[0];
- for(let i=0;i<3;i++){const it=slotMv.items[i],col=i===1?'#c8282e':'#f1ecdd',w=i===1?3.4:4.4;
-  if(MG.offJig){const pts=[{x:XS,y:skirt[i]*.7},{x:XS-40,y:skirt[i]*.3},{x:-400,y:0}];if(!MG.linesZ)lineStrand(c,pts,z,col,w);continue}
-  if(it.placed){lineStrand(c,[{x:-470,y:sY[i]*1.4},{x:-374,y:sY[i]},{x:XS,y:skirt[i]}],z,col,w)}
+ for(let i=0;i<3;i++){const it=slotMv.items[i],col=i===1?'#c8282e':'#1d1d21',w=i===1?3.4:4.4;
+  const LS=(pts)=>i===1?lineStrand(c,pts,z,col,w):lineBundle(c,pts,5,8,1.4);
+  if(MG.offJig){const pts=[{x:XS,y:skirt[i]*.7},{x:XS-40,y:skirt[i]*.3},{x:-400,y:0}];if(!MG.linesZ)LS(pts);continue}
+  if(it.placed){LS([{x:-470,y:sY[i]*1.4},{x:-374,y:sY[i]},{x:XS,y:skirt[i]}])}
   else{const h=MG.drag&&MG.drag.it===it&&MG.dp?MG.dp:it.home;const pts=[];
    for(let t=0;t<=1.001;t+=.05){const a={x:-470,y:sY[i]*1.4+40},q={x:(h.x-470)/2,y:h.y+40};const u=1-t;pts.push({x:u*u*a.x+2*u*t*q.x+t*t*h.x,y:u*u*a.y+2*u*t*q.y+t*t*h.y})}
    for(let t=0;t<=1.001;t+=.05){const e={x:XS,y:skirt[i]},q={x:(h.x+XS)/2,y:h.y+10};const u=1-t;pts.push({x:u*u*h.x+2*u*t*q.x+t*t*e.x,y:u*u*h.y+2*u*t*q.y+t*t*e.y})}
-   lineStrand(c,pts,z,col,w);c.fillStyle=i===1?'#c8282e':'#e8e1cc';c.strokeStyle='rgba(70,64,52,.6)';c.lineWidth=1.5;c.beginPath();c.arc(h.x,h.y,7,0,TAU);c.fill();c.stroke()}
+   LS(pts);c.fillStyle=i===1?'#c8282e':'#2a2a2f';c.strokeStyle='rgba(70,64,52,.6)';c.lineWidth=1.5;c.beginPath();c.arc(h.x,h.y,7,0,TAU);c.fill();c.stroke()}
  }
  if(!MG.offJig&&slotMv.items.every(o=>o.placed)){c.fillStyle='#8a6a32';rr(c,-388,-60,10,120,3);c.fill();c.fillStyle='#2b2b2e';for(const y of[-50,50]){c.beginPath();c.arc(-383,y,5,0,TAU);c.fill()}}
  if(MG.offJig){c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(-400,0);c.lineTo(-436,0);c.stroke();qlinkH(c,-462,-432,0)}
  if(MG.linesZ||(mv&&mv.t==='auto'&&MG.offJig&&MG.ch==='drogue'&&MG.xf.length===2)){const t=MG.linesZ?1:MG.p;c.save();c.globalAlpha=t;
-  for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=6;j++)pts.push({x:-392+k*3+(j%2?30:0),y:-40+j*13});lineStrand(c,pts,z,'#f1ecdd',3.4)}
+  for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=6;j++)pts.push({x:-392+k*3+(j%2?30:0),y:-40+j*13});lineStrand(c,pts,z,'#1d1d21',3.4)}
   c.fillStyle='rgba(250,250,245,.92)';c.fillRect(-394,-6,42,14);c.restore()}
 }
 function drawFold(c,z){
@@ -1121,19 +1131,19 @@ function drawFold(c,z){
 function drawSheet(c,back){const sh=protShapes(MG.ch);
  sh.forEach((s,i)=>{c.beginPath();s.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
   c.fillStyle=back?'#bf9a39':(i?'#d6b14a':'#cfa942');c.fill();c.strokeStyle='#9d7f2a';c.lineWidth=2;c.stroke();
-  c.save();c.clip();ripstop(c,-200,-200,400,400,14,'rgba(255,255,255,.22)');c.restore()})}
-function flapClip(c,k){const{xl,xr,yb}=WX;c.beginPath();if(k==='flapB')c.rect(xl,yb,xr-xl,1000);else if(k==='flapL')c.rect(-1000,-1000,1000+xl,2000);else if(k==='flapR')c.rect(xr,-1000,1000,2000);else if(k==='tip')c.rect(xl,-1000,xr-xl,1000+WX.yt-120);c.clip()}
+  c.save();c.clip();ripstop(c,-260,-260,520,520,14,'rgba(255,255,255,.22)');c.restore()})}
+function flapClip(c,k){const{xl,xr,yb}=WX;c.beginPath();if(k==='flapB')c.rect(xl,yb,xr-xl,1000);else if(k==='flapL')c.rect(-1000,-1000,1000+xl,2000);else if(k==='flapR')c.rect(xr,-1000,1000,2000);else if(k==='tip')c.rect(xl,WX.yt-180,xr-xl,60);c.clip()}
 function flapXf(c,k,s){const{xl,xr,yb,yt}=WX;if(k==='flapB'){c.translate(0,yb);c.scale(1,s);c.translate(0,-yb)}else if(k==='flapL'){c.translate(xl,0);c.scale(s,1);c.translate(-xl,0)}else if(k==='flapR'){c.translate(xr,0);c.scale(s,1);c.translate(-xr,0)}else{const L=yt-120;c.translate(0,L);c.scale(1,s);c.translate(0,-L)}}
 function drawBundle(c,x,y){
  c.save();c.translate(x,y);
  if(MG.ch==='drogue'){
   c.fillStyle='#f07a22';rr(c,-95,-30,128,60,8);c.fill();c.fillStyle='#8e9399';c.fillRect(-95,-8,128,16);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(-95,14,128,4);c.strokeStyle='rgba(40,30,20,.35)';c.lineWidth=1.5;rr(c,-95,-30,128,60,8);c.stroke();
-  for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=5;j++)pts.push({x:36+(j%2?28:0)+k*2,y:-24+j*10});lineStrand(c,pts,1,'#f1ecdd',3)}
+  for(let k=0;k<3;k++){const pts=[];for(let j=0;j<=5;j++)pts.push({x:36+(j%2?28:0)+k*2,y:-24+j*10});lineStrand(c,pts,1,'#1d1d21',3)}
   c.fillStyle='rgba(250,250,245,.95)';c.fillRect(44,-7,26,12);
   c.strokeStyle='#e7c21b';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(72,0);c.lineTo(100,0);c.stroke();
  }else{
   c.fillStyle='#b48f22';rr(c,-95,-30,190,60,10);c.fill();ripstop(c,-95,-30,190,60,8,'rgba(255,240,200,.25)');c.strokeStyle='#7e6315';c.lineWidth=1.5;rr(c,-95,-30,190,60,10);c.stroke();
-  for(let i=0;i<5;i++){const x=-70+i*30;lineStrand(c,[{x:x+4,y:-22},{x:x+4,y:22},{x:x-4,y:22},{x:x-4,y:-22}],1,'#f1ecdd',2.4);c.strokeStyle='#2a2a2e';c.lineWidth=2.4;for(const yy of[-16,-5,6,17]){c.beginPath();c.moveTo(x-8,yy);c.lineTo(x+8,yy);c.stroke()}}
+  for(let i=0;i<5;i++){const y=-20+i*10;lineStrand(c,[{x:60,y:y-2},{x:-70,y:y-2},{x:-70,y:y+2},{x:60,y:y+2}],1,'#1d1d21',1.8);c.strokeStyle='#2a2a2e';c.lineWidth=2.2;for(const xx of[40,5,-30,-62]){c.beginPath();c.moveTo(xx,y-4.5);c.lineTo(xx,y+4.5);c.stroke()}}
   c.fillStyle='#3a3530';c.fillRect(95,-4,10,8);
  }
  qlinkH(c,100,132,0);c.restore()}
@@ -1166,7 +1176,7 @@ function drawWrap(c,z){
 
 /* ----- bag drawing ----- */
 const BAG={x0:-300,x1:100,h:100,B:{x:362,y:150}};
-function bagLoops(){const cols=[-10,-70,-130,-190,-250],rows=[-66,-22,22,66],a=[];for(const x of cols)for(const y of rows)a.push({x,y});return a}
+function bagLoops(){const a=[];for(const y of[-72,-36,0,36,72])for(const x of[-40,-110,-180,-250])a.push({x,y});return a}
 function drawBagGame(c,z){
  const mv=curMv(),{x0,x1,B}=BAG,ins=(MG.pushes+(mv&&mv.t==='push'?MG.p:0))*120,full=Math.min(1,ins/360),hh=lerp(80,100,full);
  // body
@@ -1185,16 +1195,16 @@ function drawBagGame(c,z){
  // lines: from the skirt (or the flap edge) to the bridle, unless being stowed
  const thr=mv&&mv.t==='thread'||MG.ti>0;
  if(!thr){const sx=MG.flap?20:Math.max(xe,x1),sy=MG.flap?-86:0;
-  for(let k=-1;k<=1;k++)lineStrand(c,[{x:sx,y:sy+k*6},{x:B.x,y:B.y+k*2}],z,'#f1ecdd',3)}
+  lineBundle(c,[{x:sx,y:sy},{x:(sx+B.x)/2,y:(sy+B.y)/2+6},{x:B.x,y:B.y}],6,17,2.6)}
  // flap
  {const s=MG.flap?-1:mv&&mv.t==='flap'?sOf(MG.p):1;c.save();c.translate(x1,0);c.scale(s,1);c.fillStyle=s<0?'#9e7c1c':'#a8851e';rr(c,0,-hh,80,2*hh,14);c.fill();c.strokeStyle='#7e6315';c.lineWidth=2;c.stroke();c.restore()}
  // stowed lines and the loops over them
  const loops=bagLoops();
  if(thr){const tm=MG.moves.find(o=>o.t==='thread'),pts=[threadStart(),...tm.wps.slice(0,MG.ti)];const tip=threadTip(tm);if(MG.tip)pts.push(MG.tip);
-  for(let k=-1;k<=1;k++)lineStrand(c,pts.map(p=>({x:p.x+k*1.6,y:p.y})),z,'#f1ecdd',2.6);
+  lineBundle(c,pts,5,12,2.3);
   const q={x:(tip.x+B.x)/2,y:Math.max(tip.y,B.y)+70},tail=[];for(let t=0;t<=1.001;t+=.05){const u=1-t;tail.push({x:u*u*tip.x+2*u*t*q.x+t*t*B.x,y:u*u*tip.y+2*u*t*q.y+t*t*B.y})}
-  for(let k=-1;k<=1;k++)lineStrand(c,tail.map(p=>({x:p.x+k*2,y:p.y})),z,'#f1ecdd',2.6)}
- for(const l of loops){c.strokeStyle='#26262a';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(l.x-18,l.y);c.lineTo(l.x+18,l.y);c.stroke();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(l.x-16,l.y-1.5);c.lineTo(l.x+16,l.y-1.5);c.stroke()}
+  lineBundle(c,tail,6,15,2.4)}
+ for(const l of loops){c.strokeStyle='#26262a';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(l.x,l.y-14);c.lineTo(l.x,l.y+14);c.stroke();c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.beginPath();c.moveTo(l.x-1.5,l.y-12);c.lineTo(l.x-1.5,l.y+12);c.stroke()}
  // reefing ring
  {const t=MG.ring?1:mv&&mv.t==='ring'?MG.p:0,a={x:318,y:126},b={x:132,y:18};if(!thr){const p=MG.ring&&MG.flap?null:{x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t)};if(p){c.strokeStyle='#8d9095';c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,11,0,TAU);c.stroke();c.strokeStyle='#e1e3e6';c.lineWidth=1.5;c.stroke()}}}
  // bridle and link
@@ -1308,7 +1318,7 @@ function canopy(c,p,it){
  c.restore();
  // shroud lines from the skirt and the pull-down from the hole, gathered to the bridle
  const ex=f<.5?null:{x:p.x-rad*.85,y:cy};
- c.lineWidth=1;c.strokeStyle='rgba(120,112,95,.9)';
+ c.lineWidth=1;c.strokeStyle='rgba(28,28,32,.85)';
  for(let i=0;i<=6;i++){const a=-Math.PI*.15+i/6*Math.PI*.5;const sx=ex?ex.x:p.x+Math.cos(a)*rad,sy=ex?ex.y:cy+Math.sin(a)*rad*sq;c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+bx)/2,(sy+by)/2+6*K,bx,by);c.stroke()}
  if(!ex){c.strokeStyle='#c8282e';c.lineWidth=1.4;c.beginPath();c.moveTo(p.x+hole*.6,cy+hole*sq*.3);c.quadraticCurveTo(p.x+rad*.6,cy+rad*.4,bx,by);c.stroke()}
  c.strokeStyle='#e7c21b';c.lineWidth=Math.max(2.5,3.4*K);c.lineCap='round';c.beginPath();c.moveTo(bx,by);c.lineTo(bx+9*K,by+3*K);c.stroke();
@@ -1497,7 +1507,7 @@ const pad={btn:null,t0:0,id:null};
 function knock(d){
  if(G.mode!=='align'||G.paused||(A.trans&&now<A.trans)||A.done)return;
  const m=.08+R()*.4;
- if(d==='u'||d==='d'){if(!A.cam){A.phi+=(d==='u'?1:-1)*m;if(A.pin)A.phi=clamp(A.phi,A.pin.p-PLAY,A.pin.p+PLAY);A.q+=(R()-.5)*.08}}
+ if(d==='u'||d==='d'){if(!A.cam){A.phi+=(d==='d'?1:-1)*m;if(A.pin)A.phi=clamp(A.phi,A.pin.p-PLAY,A.pin.p+PLAY);A.q+=(R()-.5)*.08}}
  else{A.a=clamp(A.a-(d==='r'?1:-1)*A.dir*m*.7,A.pin?A.pin.a-PLAY*.6:-2.5,0);if(A.cam)A.q*=.85}
  tone('sine',200,140,.06,.25);scrape(.04,.12);
 }
@@ -1544,13 +1554,14 @@ function pickCP(){CP='Lillie';$('cpface').innerHTML='<img alt="" src="'+FACES.Li
 // rank by time alone: each minute drops a rank
 const RANKS=['Flight Systems Lead','Senior Flight Systems Engineer','Flight Systems Engineer','New recruit','Probie'];
 function rankIdx(t){return Math.min(4,Math.floor(t/60))}
-let best=null;try{best=JSON.parse(localStorage.getItem('galah-best')||'null')}catch(_){}
+let best=null;try{best=JSON.parse(localStorage.getItem('galah-best-2')||'null')}catch(_){}
 if(best&&!(best.time>0))best=null;
 
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // leaderboard: shared through Supabase, with this device's runs kept as a backup and an upload queue
 const SB_URL='https://dxqczbfbwjcmyyytvtvj.supabase.co',SB_KEY='sb_publishable_Py7UHwNacg6e9hTt3zq9PQ_rnkup-z7';
-const BKEY='galah-board';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='',sbErr=0;
+// fresh board from this date: older rows stay stored in the scores table (and under the old local key), just not shown
+const BOARD_FROM='2026-12-13T05:40:00Z',BKEY='galah-board-2';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='',sbErr=0;
 try{dedupe=localStorage.getItem('galah-dedupe')==='1'}catch(_){}
 function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0).map(e=>{if(e.sync===-1&&e.t>=20&&e.t<=3600&&!e.rv)delete e.sync;return e}):[]}catch(_){return[]}}
 function saveB(a){try{localStorage.setItem(BKEY,JSON.stringify(a.slice(-500)))}catch(_){}}
@@ -1558,7 +1569,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 async function sb(path,opt={}){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
  try{return await fetch(SB_URL+'/rest/v1/'+path,{...opt,signal:ctl.signal,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}})}finally{clearTimeout(to)}}
-async function pullRemote(){try{const r=await sb('scores?select=id,name,time_s,created_at&order=time_s.asc,created_at.asc&limit=1000');if(!r.ok){sbErr=r.status;throw 0}sbErr=0;const rows=await r.json();
+async function pullRemote(){try{const r=await sb('scores?select=id,name,time_s,created_at&created_at=gte.'+BOARD_FROM+'&order=time_s.asc,created_at.asc&limit=1000');if(!r.ok){sbErr=r.status;throw 0}sbErr=0;const rows=await r.json();
  remote=rows.filter(x=>x&&typeof x.name==='string').map(x=>({n:x.name,t:+x.time_s,d:Date.parse(x.created_at)||0,rid:x.id}))}catch(_){remote=null}}
 // upload any runs on this device that haven't reached the shared board yet
 async function pushPending(){if(syncing)return;syncing=true;let changed=false;
@@ -1605,7 +1616,7 @@ function finish(){
  {const e={n:G.player||'Anonymous',t:Math.round(G.time*10)/10,d:Date.now()},a=loadB();a.push(e);saveB(a);lastId=e.d;
   placeBase=$('next').textContent;renderBoards();syncBoards()}
  $('endp').textContent='Lillie signs off the checklist and Riley gives it a once-over: both chutes packed, 9 shear rivets in (5 on the nose cone, 4 on the body tube). Galah is ready to carry to the rail.';
- if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best',JSON.stringify(best))}catch(_){} }
+ if(!best||G.time<best.time){best={time:G.time,grade};try{localStorage.setItem('galah-best-2',JSON.stringify(best))}catch(_){} }
  tmo(()=>{$('end').hidden=false},900);
 }
 $('go').onclick=begin;
