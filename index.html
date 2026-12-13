@@ -1138,22 +1138,22 @@ if(best&&!(best.time>0))best=null;
 function fmt(s){s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // leaderboard: shared through Supabase, with this device's runs kept as a backup and an upload queue
 const SB_URL='https://dxqczbfbwjcmyyytvtvj.supabase.co',SB_KEY='sb_publishable_Py7UHwNacg6e9hTt3zq9PQ_rnkup-z7';
-const BKEY='galah-board';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='';
+const BKEY='galah-board';let dedupe=false,lastId=null,remote=null,syncing=false,placeBase='',sbErr=0;
 try{dedupe=localStorage.getItem('galah-dedupe')==='1'}catch(_){}
-function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0):[]}catch(_){return[]}}
+function loadB(){try{const a=JSON.parse(localStorage.getItem(BKEY)||'[]');return Array.isArray(a)?a.filter(e=>e&&typeof e.n==='string'&&e.t>0).map(e=>{if(e.sync===-1&&e.t>=20&&e.t<=3600&&!e.rv)delete e.sync;return e}):[]}catch(_){return[]}}
 function saveB(a){try{localStorage.setItem(BKEY,JSON.stringify(a.slice(-500)))}catch(_){}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtT=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 async function sb(path,opt={}){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
  try{return await fetch(SB_URL+'/rest/v1/'+path,{...opt,signal:ctl.signal,headers:{apikey:SB_KEY,'Content-Type':'application/json',...(opt.headers||{})}})}finally{clearTimeout(to)}}
-async function pullRemote(){try{const r=await sb('scores?select=id,name,time_s,created_at&order=time_s.asc,created_at.asc&limit=1000');if(!r.ok)throw 0;const rows=await r.json();
+async function pullRemote(){try{const r=await sb('scores?select=id,name,time_s,created_at&order=time_s.asc,created_at.asc&limit=1000');if(!r.ok){sbErr=r.status;throw 0}sbErr=0;const rows=await r.json();
  remote=rows.filter(x=>x&&typeof x.name==='string').map(x=>({n:x.name,t:+x.time_s,d:Date.parse(x.created_at)||0,rid:x.id}))}catch(_){remote=null}}
 // upload any runs on this device that haven't reached the shared board yet
 async function pushPending(){if(syncing)return;syncing=true;let changed=false;
  try{const a=loadB();for(const e of a){if(e.sync)continue;
   try{const r=await sb('scores',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({name:e.n.slice(0,20),time_s:e.t})});
    if(r.ok){const row=(await r.json())[0];e.sync=1;if(row)e.rid=row.id;changed=true}
-   else if(r.status>=400&&r.status<500){e.sync=-1;changed=true}else break}catch(_){break}}
+   else if(r.status===400){e.sync=-1;e.rv=1;changed=true}else{sbErr=r.status;break}}catch(_){break}}
   if(changed)saveB(a)}finally{syncing=false}}
 async function syncBoards(){await pushPending();await pullRemote();renderBoards()}
 function sortedB(){
@@ -1165,7 +1165,7 @@ function isMe(e){if(lastId==null)return false;if(e.d===lastId&&e.rid==null)retur
 function renderBoards(){
  const all=sortedB(),a=all.slice(0,50);
  const html=a.length?a.map((e,i)=>`<li class="${isMe(e)?'me':''}"><b>${i+1}</b><span class="n">${esc(e.n)}</span><span class="t">${fmtT(e.t)}</span><span class="r">${RANKS[rankIdx(e.t)]}</span></li>`).join(''):'<li class="empty">No runs yet. Be the first on the board.</li>';
- const st=remote?'Shared with everyone':'Offline: this device only';
+ const st=remote?'Shared with everyone':sbErr?'Shared board refused the connection (error '+sbErr+'): showing this device only':'Offline: this device only';
  for(const k of['S','E']){$('board'+k).innerHTML=html;$('dup'+k).checked=dedupe;$('bst'+k).textContent=st;$('bst'+k).className='bst'+(remote?'':' off')}
  if(placeBase){const pl=all.findIndex(isMe);$('next').textContent=placeBase+(pl<0?'':pl===0?' Top of the board!':' You\'re #'+(pl+1)+' on the board.')}
  const me=$('boardE').querySelector('.me');if(me&&!$('end').hidden)me.scrollIntoView({block:'nearest'});
