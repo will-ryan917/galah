@@ -488,7 +488,7 @@ function resetItems(){
  mk('sleeveD',.865,.92);mk('sleeveM',.96,.92);
 }
 const SLV='#e0a93a';
-const NAMES={drogue:'drogue',main:'main',bag:'deployment bag',hexD:'pair of parachute protectors',hexDC:'pair of parachute protectors',hexM:'square parachute protector',hexMC:'pair of parachute protectors',cordD:'drogue shock cord',cordM:'main shock cord',sleeveD:'shock cord protector sleeves',sleeveM:'shock cord protector sleeves',tray:'rivet tray',av:'AV bay',avAft:'aft AV bulkhead',avFwd:'forward AV bulkhead',noseMouth:'nose cone',bodyMouth:'body tube'};
+const NAMES={drogue:'drogue',main:'main',bag:'deployment bag',hexD:'pair of parachute protectors',hexDC:'pair of parachute protectors',hexM:'square parachute protector',hexMC:'pair of parachute protectors',cordD:'drogue shock cord',cordM:'main shock cord',sleeveD:'shock cord protector sleeves',sleeveM:'shock cord protector sleeves',av:'AV bay',avAft:'aft AV bulkhead',avFwd:'forward AV bulkhead',noseMouth:'nose cone',bodyMouth:'body tube'};
 const GAP=352;
 function rocketP(){const bandAft=BODY+G.sepA*GAP,bandFwd=bandAft+50,noseBase=bandFwd+G.sepN*GAP;return{bandAft,bandFwd,noseBase}}
 function RX(u){return Lt.X0+u*Lt.s}
@@ -522,11 +522,11 @@ const STEPS=[
  {t:'fold',ch:'main',title:'Fold the main',tip:"Flake every gore flat. Lumps here mean a lumpy bag and a messy opening."},
  {t:'bag',title:'Bag the main',tip:"Don't stuff the bag. Even bights in every loop so the lines pay out cleanly."},
  {t:'wrap',ch:'main',title:'Wrap the main bag',tip:"Square protector, burrito style. Quick link out the side."},
- {t:'tap',title:'Rig the drogue shock cord',tip:"The butterfly at 3 m keeps the drogue clear of the AV bay when it pops. Check every quick link gate is screwed shut.",subs:[
+ {t:'tap',title:'Rig the drogue shock cord',tip:"The butterfly at 3 m keeps the nose cone clear of the body tube when it pops. Check every quick link gate is screwed shut.",subs:[
   {tgt:'cordD',msg:'Drogue shock cord next. Tie a butterfly knot 3 m from the AV bay end, the short side from the fish-eye loop.',fx(){items.cordD.knot=1},ok:"Let me check that knot. Yep, that's a butterfly."},
   {tgt:'sleeveD',msg:'Shock cord protector next: a thin sleeve over the end section at each end of the cord, right up to the loops. Zip-tie both ends of each sleeve.',fx(){moveTo('sleeveD',ipos(items.cordD),true);later(()=>{items.cordD.sleeve=1},.6)}},
   {tgt:'hexDC',msg:'Two parachute protectors onto that quick link, hand-tightened. They\'ll cup both drogue charge wells.',fx(){moveTo('hexDC',ipos(items.cordD),true);later(()=>{items.cordD.cup=2},.6)}},
-  {tgt:'drogue',msg:'Clip the drogue bundle to the butterfly knot and nip the quick link up with the 14 mm.',fx(){moveTo('drogue','knotD');items.drogue.link=1},ok:'Second person: tight. Confirmed.'},
+  {tgt:'drogue',msg:'Clip the drogue bundle to the butterfly knot and tighten the quick link.',fx(){moveTo('drogue','knotD');items.drogue.link=1},ok:'Second person: tight. Confirmed.'},
   {tgt:'cordD',msg:'Z-fold the cord into bundles, fold the protector four times, and band each bundle.',fx(){items.cordD.bundled=1}}]},
  {t:'tap',title:'Rig the main shock cord',tip:"The sleeves take the burn and the rub where the cord exits the tube. Push them right up to the loops.",subs:[
   {tgt:'cordM',msg:'Same again for the main cord: butterfly knot 3 m from the AV end.',fx(){items.cordM.knot=1},ok:'Knot and location verified.'},
@@ -544,7 +544,7 @@ const STEPS=[
   {tgt:'avAft',msg:'Drogue cord onto the aft AV bulkhead swivel. Both its protectors cup both drogue charge wells: double layer over the whole face.',fx(){items.cordD.link=1;later(()=>{G.cupA=2;items.cordD.cup=0},.3);flash('avAft')},ok:'Wrenched up. Second person confirms tight.'},
   {tgt:'bodyMouth',msg:'The long end of the drogue cord clips to the aft recovery bulkhead swivel inside the body tube.',fx(){items.cordD.body=1;flash('bodyMouth')}},
   {tgt:'drogue',msg:'Bands off the drogue, then the drogue and cord bundles go in.',fx(){moveTo('drogue','bodyMouth',true);moveTo('cordD','bodyMouth',true)},ok:"Every elastic band is off, I counted. Drogue's in. Time to close it up."}]},
- {t:'slide',joint:'A',tip:"Body tube's longer, so it cams easier. Watch the tail.",title:'Slide the body tube onto the coupler'},
+ {t:'slide',joint:'A',title:'Slide the body tube onto the coupler'},
  {t:'pins',joint:'A',tip:"Once the first rivet's in, the rest have only a little play. Line them up with the witness marks.",n:4,title:'Pin the body tube: 4 shear rivets'},
  {t:'done'}
 ];
@@ -600,7 +600,7 @@ function tapTarget(){
 function hitR(k){const it=items[k];if(it&&(k==='main'||k==='drogue')&&!it.wrapped)return Math.max(30,it.r*K*.75);return Math.max(26,30*K)}
 function whichHit(x,y){
  let best=null,bd=1e9;
- for(const k in items){const it=items[k];if(it.hide||k==='tray')continue;const p=ipos(it),d=Math.hypot(x-p.x,y-p.y);if(d<hitR(k)&&d<bd){bd=d;best=k}}
+ for(const k in items){const it=items[k];if(it.hide)continue;const p=ipos(it),d=Math.hypot(x-p.x,y-p.y);if(d<hitR(k)&&d<bd){bd=d;best=k}}
  for(const k of['av','avAft','avFwd','noseMouth','bodyMouth']){const p=target(k),d=Math.hypot(x-p.x,y-p.y);if(d<Math.max(24,26*K)&&d<bd){bd=d;best=k}}
  return best;
 }
@@ -1149,7 +1149,7 @@ function drawFold(c,z){
   c.strokeStyle=ok?'#2ecc71':p>.5?'#e67e22':'rgba(40,30,20,.4)';c.lineWidth=3;c.beginPath();c.moveTo(xs,ys);c.lineTo(xh,yh);c.stroke();
   if(p>.4&&Math.abs(MG.m)>=gTol()){c.fillStyle='#e67e22';c.font=`700 ${16/z*K}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.fillText(MG.m>0?'◀ steer left':'steer right ▶',ap?XA-80:XS+90,(ap?yh:ys)+(s<0?-14:24))}
  }
- if(MG.weights)for(const x of[-150,130]){const w=wF(x);c.fillStyle='#c8283a';c.strokeStyle='#7d1422';c.lineWidth=2;rr(c,x-13,-w-6,26,w,6);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x-9,-w,5,w-14)}
+ if(MG.weights)for(const x of[lerp(XS,XA,.27),lerp(XS,XA,.73)]){const w=wF(x);c.fillStyle='#c8283a';c.strokeStyle='#7d1422';c.lineWidth=2;rr(c,x-13,-w-6,26,w,6);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x-9,-w,5,w-14)}
 }
 
 /* ----- wrap drawing ----- */
@@ -1447,8 +1447,6 @@ function drawItem(c,it){
   case'cordD':case'cordM':cordDraw(c,p,it);break;
   case'sleeveD':case'sleeveM':for(const dy of[-4,4]){c.fillStyle=SLV;rr(c,p.x-20*K*s,p.y+(dy-1.6)*K*s,40*K*s,3.2*K*s,1.6*K*s);c.fill();c.strokeStyle='#8a6418';c.lineWidth=1;c.stroke()}break;
   case'bag':bagDraw(c,p,it,s);break;
-  case'tray':{c.fillStyle='#5a5f66';rr(c,p.x-24*K,p.y-8*K,48*K,14*K,4*K);c.fill();const left=9-G.rivA-G.rivB;c.fillStyle='#f6f6f1';for(let i=0;i<left;i++){c.beginPath();c.arc(p.x-19*K+(i%5)*7.5*K,p.y-3*K+Math.floor(i/5)*6*K,2.3*K,0,TAU);c.fill()}
-   c.strokeStyle='#c3c7cc';c.lineWidth=1.5;for(let i=0;i<3;i++){c.beginPath();c.ellipse(p.x+40*K+i*6*K,p.y-2*K+i*2*K,4*K,2.6*K,.4,0,TAU);c.stroke()}break}
  }
  c.restore();
 }
