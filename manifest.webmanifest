@@ -1,6 +1,6 @@
 {
- "name": "Galah recovery integration",
- "short_name": "Galah",
+ "name": "Galah Recovery Integration",
+ "short_name": "Galah Recovery Integration",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
